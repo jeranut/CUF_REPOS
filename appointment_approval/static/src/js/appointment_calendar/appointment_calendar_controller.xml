@@ -15,7 +15,7 @@
         </xpath>
         <xpath expr="//div[hasclass('o_calendar_header')]" position="after">
             <div class="o_appointment_calendar_legend d-flex flex-wrap align-items-center gap-2 px-3 py-2 border-bottom small">
-                <span t-foreach="legend" t-as="item" t-key="item.state"
+                <span t-foreach="legend" t-as="item" t-key="item.color"
                       t-attf-class="o_appointment_legend_badge o_calendar_color_{{item.color}} rounded px-2 py-1">
                     <t t-esc="item.label"/>
                 </span>
