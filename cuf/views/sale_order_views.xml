@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Héritage de la vue formulaire sale.order -->
+    <record id="view_sale_order_form_inherit_wizard" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.wizard</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <!-- Un seul bouton pour éviter les conflits -->
+            <xpath expr="//header/button[@name='action_confirm']" position="after">
+                <button name="action_open_wizard"
+                        type="object"
+                        string="Panneau"
+                        class="btn-secondary"
+                        icon="fa-magic"/>
+                <button name="action_open_base_panneau"
+                        type="object"
+                        string="Base Panneau"
+                        class="btn-secondary"
+                        icon="fa-database"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

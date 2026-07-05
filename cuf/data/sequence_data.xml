@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Séquence pour les références d'installation -->
+    <record id="seq_installation_details" model="ir.sequence">
+        <field name="name">Référence Installation Panneau</field>
+        <field name="code">installation.details</field>
+        <field name="prefix">INST/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

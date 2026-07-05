@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_account_move_form_inherit" model="ir.ui.view">
+        <field name="name">account.move.form.inherit.avis.paiement</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button" position="after">
+                <button name="action_generate_avis_paiement"
+                        string="AVIS DE PAYMENT"
+                        type="object"
+                        class="btn-primary"
+                        invisible="state != 'posted'"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_account_move_form_quittance" model="ir.ui.view">
+    <field name="name">account.move.form.quittance</field>
+    <field name="model">account.move</field>
+    <field name="inherit_id" ref="account.view_move_form"/>
+    <field name="arch" type="xml">
+        <!-- On cible le notebook directement -->
+        <xpath expr="//sheet/notebook" position="inside">
+            <page string="Quittance et Installation">
+                <group>
+                    <field name="installation_id" readonly="1"/>
+                    <field name="numero_quittance"/>
+                    <field name="date_quittance"/>
+                </group>
+            </page>
+        </xpath>
+    </field>
+</record>
+
+
+</odoo>

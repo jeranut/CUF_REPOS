@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_appointment_appointment_secretary,appointment.appointment.secretary,model_appointment_appointment,group_appointment_secretary,1,1,1,1
+access_appointment_appointment_manager,appointment.appointment.manager,model_appointment_appointment,group_appointment_manager,1,1,1,1
+access_appointment_refuse_wizard,appointment.refuse.wizard,model_appointment_refuse_wizard,group_appointment_manager,1,1,1,1
+access_appointment_propose_wizard,appointment.propose.wizard,model_appointment_propose_wizard,group_appointment_manager,1,1,1,1

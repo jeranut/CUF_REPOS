@@ -1,0 +1,6 @@
+.bg-light-input input,
+.bg-light-input textarea,
+.bg-light-input select {
+    background-color: #f5f5f5 !important;
+    border-radius: 6px;
+}

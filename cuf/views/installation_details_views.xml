@@ -1,0 +1,369 @@
+<odoo>
+
+    <!-- ============================= -->
+    <!-- Vue TREE simple (installations) -->
+    <!-- ============================= -->
+
+    <record id="view_installation_details_tree" model="ir.ui.view">
+        <field name="name">installation.details.tree</field>
+        <field name="model">installation.details</field>
+        <field name="arch" type="xml">
+            <tree string="Installations panneaux" default_order="sale_order_id">
+                <field name="reference"/>
+                <field name="partner_id"/>
+                <field name="fokontany"/>
+                <field name="quartier"/>
+                <field name="product_id"/>
+                <field name="total_surface"/>
+                <field name="date_installation"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_installation_base_tree" model="ir.ui.view">
+    <field name="name">installation.base.tree</field>
+    <field name="model">installation.base</field>
+    <field name="arch" type="xml">
+        <tree string="Base installation" create="true" edit="true" delete="false">
+            <!-- Add optional="show" to enable column filtering -->
+            <field name="state" widget="badge" decoration-success="state == 'done'" decoration-warning="state == 'draft'" decoration-danger="state == 'cancel'"/>
+            <field name="fokontany" optional="show"/>
+            <field name="prop" optional="show"/>
+            <field name="quartier" optional="show"/>
+            <field name="secteur" optional="show"/>
+            <field name="proximite" optional="show"/>
+            <field name="latitude" optional="show"/>
+            <field name="longitude" optional="show"/>
+            <field name="product_id" optional="show"/>
+            <field name="nature" optional="show"/>
+            <field name="support" optional="show"/>
+            <field name="longueur" optional="show"/>
+            <field name="largeur" optional="show"/>
+            <field name="date_installation" optional="show"/>
+
+            <!-- Optional: Add widget for better date display -->
+            <field name="date_installation" widget="date" optional="show"/>
+        </tree>
+    </field>
+</record>
+    <record id="view_installation_base_form" model="ir.ui.view">
+    <field name="name">installation.base.form</field>
+    <field name="model">installation.base</field>
+    <field name="arch" type="xml">
+        <form string="Base d'installation" create="False" edit="true" delete="false">
+
+            <sheet>
+
+                <!-- TITRE -->
+                <div class="oe_title">
+                    <h1>
+                        <field name="fokontany" placeholder="Fokontany" class="bg-light-input" readonly="1"/>
+                    </h1>
+                </div>
+
+                <!-- LOCALISATION -->
+                <group string="Localisation">
+                    <group>
+                        <field name="fokontany" class="bg-light-input" />
+                        <field name="quartier" class="bg-light-input" />
+                        <field name="secteur" class="bg-light-input" />
+                        <field name="proximite" class="bg-light-input" />
+                    </group>
+
+                </group>
+
+                <!-- PROPRIÉTÉ / SUPPORT -->
+                <group string="Informations générales">
+                    <group>
+                        <field name="partner_id" class="bg-light-input" />
+                        <field name="nature" class="bg-light-input" />
+                        <field name="observation" class="bg-light-input" />
+                    </group>
+                    <group>
+                        <field name="support" class="bg-light-input" />
+                        <field name="product_id" class="bg-light-input" />
+                    </group>
+                </group>
+
+                <!-- DIMENSIONS -->
+                <group string="Dimensions">
+                    <group>
+                        <field name="longueur" class="bg-light-input" />
+                        <field name="largeur" class="bg-light-input" />
+                    </group>
+                    <group>
+                        <field name="surface" class="bg-light-input" readonly="1"/>
+                    </group>
+                </group>
+
+                <!-- INSTALLATION -->
+                <group string="Installation">
+                    <field name="date_installation" widget="date" class="bg-light-input" readonly="1"/>
+                </group>
+               <group string="Photo">
+    <field name="image_url"/>
+    <field name="image_preview" readonly="1"/>
+</group>
+<group string="Vue Satellite">
+    <field name="latitude" class="bg-light-input" readonly="1"/>
+    <field name="longitude" class="bg-light-input" readonly="1" />
+    <field name="satellite_image" readonly="1"/>
+</group>
+
+            </sheet>
+        </form>
+    </field>
+</record>
+    <record id="view_installation_base_form_inherit_wizard" model="ir.ui.view">
+    <field name="name">installation.base.form.inherit.wizard</field>
+    <field name="model">installation.base</field>
+    <field name="inherit_id" ref="view_installation_base_form"/>
+    <field name="arch" type="xml">
+        <xpath expr="//sheet" position="before">
+            <header>
+                <button name="action_open_base_wizard"
+                        type="object"
+                        string="Créer Sale Order"
+                        class="btn-secondary"
+                        icon="fa-magic"/>
+            </header>
+        </xpath>
+    </field>
+</record>
+
+
+    <record id="view_installation_base_search" model="ir.ui.view">
+    <field name="name">installation.base.search</field>
+    <field name="model">installation.base</field>
+    <field name="arch" type="xml">
+        <search>
+            <!-- Search field for quick text search -->
+            <field name="prop" string="Propriétaire" filter_domain="['|', ('prop', 'ilike', self), ('fokontany', 'ilike', self)]"/>
+            <field name="fokontany"/>
+            <field name="quartier"/>
+            <field name="secteur"/>
+
+            <!-- Predefined filters -->
+            <filter string="Actifs" name="active" domain="[('active', '=', True)]"/>
+            <filter string="Inactifs" name="inactive" domain="[('active', '=', False)]"/>
+
+            <separator/>
+
+            <filter string="Brouillon" name="draft" domain="[('state', '=', 'draft')]"/>
+            <filter string="Fait" name="done" domain="[('state', '=', 'done')]"/>
+            <filter string="Annulé" name="cancel" domain="[('state', '=', 'cancel')]"/>
+
+            <separator/>
+
+
+            <!-- Filters by nature -->
+            <filter string="Métallique" name="metalique" domain="[('nature', '=', 'metalique')]"/>
+            <filter string="Béton" name="beton" domain="[('nature', '=', 'beton')]"/>
+
+            <!-- Filters by support type -->
+            <filter string="Fixe" name="fixe" domain="[('support', '=', 'fixe')]"/>
+            <filter string="Mobile" name="mobile" domain="[('support', '=', 'mobile')]"/>
+
+            <separator/>
+
+            <!-- Date filters -->
+            <filter string="Installé cette année" name="this_year" domain="[('date_installation', '>=', '2026-01-01')]"/>
+            <filter string="Installé ce mois" name="this_month" domain="[('date_installation', '>=', '2026-02-01')]"/>
+
+            <separator/>
+
+            <!-- Group By options -->
+            <filter string="Grouper par Fokontany" name="group_fokontany" context="{'group_by': 'fokontany'}"/>
+            <filter string="Grouper par Propriétaire" name="group_prop" context="{'group_by': 'prop'}"/>
+            <filter string="Grouper par Nature" name="group_nature" context="{'group_by': 'nature'}"/>
+            <filter string="Grouper par Secteur" name="group_secteur" context="{'group_by': 'secteur'}"/>
+
+            <!-- Favorites/Default filters -->
+            <filter string="Mes installations" name="my_installations" domain="[('create_uid', '=', uid)]"/>
+
+            <!-- For date range selection (if needed) -->
+            <filter string="Date d'installation" name="date_filter" date="date_installation"/>
+        </search>
+    </field>
+</record>
+    <record id="view_installation_base_search_simple" model="ir.ui.view">
+    <field name="name">installation.base.search.simple</field>
+    <field name="model">installation.base</field>
+    <field name="arch" type="xml">
+        <search string="Recherche Propriétaire">
+            <!-- Filtres de recherche -->
+            <field name="prop" string="Propriétaire"/>
+            <field name="quartier" string="Quartier"/>
+            <field name="fokontany" string="Fokontany"/>
+            <field name="secteur" string="Secteur"/>
+
+            <!-- Filtres prédéfinis -->
+            <filter string="Actifs" name="active" domain="[('active', '=', True)]"/>
+            <separator/>
+
+            <!-- Group By limité -->
+            <group expand="0" string="Group By">
+                <filter name="group_prop" string="Par Propriétaire" context="{'group_by': 'prop'}"/>
+                <filter name="group_quartier" string="Par Quartier" context="{'group_by': 'quartier'}"/>
+                <filter name="group_fokontany" string="Par Fokontany" context="{'group_by': 'fokontany'}"/>
+            </group>
+        </search>
+    </field>
+</record>
+
+    <!-- ============================= -->
+    <!-- Vue FORM (inchangée) -->
+    <!-- ============================= -->
+    <record id="view_installation_details_form" model="ir.ui.view">
+        <field name="name">installation.details.form</field>
+        <field name="model">installation.details</field>
+        <field name="arch" type="xml">
+            <form string="Détails d'installation">
+
+               <header>
+    <field name="state"
+           widget="statusbar"
+           statusbar_visible="draft,regularise,cancelled"
+           statusbar_colors="draft:blue,regularise:green,cancelled:red"/>
+
+    <button name="action_cancel"
+            type="object"
+            string="Annuler"
+            class="btn-danger"
+            invisible="state == 'cancelled'"/>
+
+    <button name="action_reset_to_draft"
+            type="object"
+            string="Repasser en brouillon"
+            invisible="state != 'cancelled'"/>
+            </header>
+
+
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="reference"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Informations générales">
+                            <field name="sale_order_id"/>
+                            <field name="sale_order_line_id"/>
+                            <field name="partner_id"/>
+                            <field name="date_installation"/>
+                            <field name="numero_permis"/>
+                        </group>
+
+                        <group string="Surface totale">
+                            <field name="total_surface" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <group string="Caractéristiques techniques">
+                        <field name="product_id"/>
+                        <field name="nature"/>
+                        <field name="support"/>
+                        <field name="orientation_route"/>
+                        <field name="hauteur_sol"/>
+                    </group>
+
+                    <notebook>
+
+                        <page string="Panneaux / Surfaces">
+                            <field name="line_ids">
+                                <tree editable="bottom">
+                                    <field name="longueur"/>
+                                    <field name="largeur"/>
+                                    <field name="surface" readonly="1"/>
+                                </tree>
+                            </field>
+
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="total_surface" readonly="1"/>
+                            </group>
+                        </page>
+
+                        <page string="Localisation">
+                            <group>
+                                <group>
+                                    <field name="fokontany"/>
+                                    <field name="quartier"/>
+                                    <field name="secteur"/>
+                                    <field name="proximite"/>
+                                </group>
+                                <group>
+                                    <field name="latitude"/>
+                                    <field name="longitude"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Contenu">
+                            <group>
+                                <field name="contenu_affiche"/>
+                                <field name="type_contenu"/>
+                                <field name="periodicite"/>
+                            </group>
+                        </page>
+
+                        <page string="État et conformité">
+                            <group>
+                                <field name="etat_general"/>
+                                <field name="conformite"/>
+                                <field name="observation" nolabel="1"/>
+                            </group>
+                        </page>
+
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============================= -->
+    <!-- Action -->
+    <!-- ============================= -->
+    <record id="action_installation_details" model="ir.actions.act_window">
+        <field name="name">Installations panneaux</field>
+        <field name="res_model">installation.details</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_installation_details_tree"/>
+    </record>
+    <record id="action_installation_base" model="ir.actions.act_window">
+        <field name="name">Installations base</field>
+        <field name="res_model">installation.base</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_installation_base_tree"/>
+    </record>
+
+    <record id="action_installation_valider" model="ir.actions.server">
+    <field name="name">Valider</field>
+
+    <!-- 🔴 IMPORTANT -->
+    <field name="model_id" ref="model_installation_base"/>
+    <field name="binding_model_id" ref="model_installation_base"/>
+
+    <!-- 🔴 POUR MULTI-SÉLECTION -->
+    <field name="binding_view_types">list</field>
+
+    <field name="state">code</field>
+    <field name="code">
+action = records.action_valider()
+    </field>
+</record>
+
+    <!-- ============================= -->
+    <!-- Menu -->
+    <!-- ============================= -->
+    <menuitem id="menu_installation_root" name="PANNEAUX PUB CUF"/>
+    <menuitem id="menu_installation_details"
+              name="Toutes les installations"
+              parent="menu_installation_root"
+              action="action_installation_details"/>
+    <menuitem id="menu_installation_base"
+              name="Base des installations"
+              parent="menu_installation_details"
+              action="action_installation_base"/>
+
+</odoo>

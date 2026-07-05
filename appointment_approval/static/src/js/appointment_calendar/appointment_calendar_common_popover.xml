@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="appointment_approval.AppointmentCalendarCommonPopover.body" t-inherit="web.CalendarCommonPopover.body" t-inherit-mode="primary">
+        <!-- Le champ many2many "Représenté par" est retiré de la liste
+             générique (voir invisible="1" dans la vue calendrier) car le
+             widget many2many_tags n'y est pas éditable et ne résout pas les
+             noms en lecture seule dans ce contexte. On l'affiche ici dans un
+             bloc dédié : le composant natif MultiRecordSelector (tags +
+             recherche, le même widget générique utilisé par les sélecteurs
+             many2many autonomes ailleurs dans Odoo, sans dépendre du Record
+             en lecture seule de la popover) pour le manager, un simple
+             résumé en lecture seule sinon — mêmes règles d'accès que partout
+             ailleurs dans le module (contrôle réel côté serveur dans
+             _check_manager_only_fields, ce bloc n'est qu'ergonomique). -->
+        <xpath expr="//ul[hasclass('o_cw_popover_fields_secondary')]" position="after">
+            <div t-if="props.record.rawRecord.event_type == 'invitation'"
+                 class="o_appointment_invited_partners px-3 pb-2 d-flex align-items-center gap-2">
+                <span class="fw-bold">Représenté par</span>
+                <MultiRecordSelector t-if="canEditInvitedPartners"
+                                     resModel="'res.partner'"
+                                     resIds="props.record.rawRecord.invited_partner_ids"
+                                     update.bind="onInvitedPartnersUpdate"
+                                     fieldString="'Représenté par'"/>
+                <span t-else="" t-esc="invitedPartnersSummary"/>
+            </div>
+        </xpath>
+    </t>
+
+    <t t-name="appointment_approval.AppointmentCalendarCommonPopover.footer" t-inherit="web.CalendarCommonPopover.footer" t-inherit-mode="primary">
+        <xpath expr="//t[@t-if='isEventEditable']" position="before">
+            <a t-if="showAcceptButton" href="#" class="btn btn-primary o_appointment_popover_accept" t-on-click="onClickAccept">Accepter</a>
+            <a t-if="showRefuseButton" href="#" class="btn btn-danger o_appointment_popover_refuse" t-on-click="onClickRefuse">Refuser</a>
+            <a t-if="showProposeButton" href="#" class="btn btn-secondary o_appointment_popover_propose" t-on-click="onClickPropose">Reporté</a>
+            <a t-if="showAcceptProposalButton" href="#" class="btn btn-primary o_appointment_popover_accept_proposal" t-on-click="onClickAcceptProposal">Accepter la nouvelle heure</a>
+            <a t-if="showRejectProposalButton" href="#" class="btn btn-danger o_appointment_popover_reject_proposal" t-on-click="onClickRejectProposal">Refuser la nouvelle heure</a>
+        </xpath>
+    </t>
+
+</templates>

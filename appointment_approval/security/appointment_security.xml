@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_appointment" model="ir.module.category">
+        <field name="name">Rendez-vous</field>
+        <field name="sequence">20</field>
+    </record>
+
+    <record id="group_appointment_secretary" model="res.groups">
+        <field name="name">Secrétaire</field>
+        <field name="category_id" ref="module_category_appointment"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_appointment_manager" model="res.groups">
+        <field name="name">Manager / Directeur</field>
+        <field name="category_id" ref="module_category_appointment"/>
+        <field name="implied_ids" eval="[(4, ref('group_appointment_secretary'))]"/>
+    </record>
+
+    <!-- Une secrétaire voit les rendez-vous qu'elle a créés -->
+    <record id="rule_appointment_secretary" model="ir.rule">
+        <field name="name">Rendez-vous : secrétaire voit les siens</field>
+        <field name="model_id" ref="model_appointment_appointment"/>
+        <field name="domain_force">['|', ('secretary_id', '=', user.id), ('manager_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_appointment_secretary'))]"/>
+    </record>
+
+    <!-- Un manager voit tout (les managers héritent de group_appointment_manager) -->
+    <record id="rule_appointment_manager_all" model="ir.rule">
+        <field name="name">Rendez-vous : manager voit tout</field>
+        <field name="model_id" ref="model_appointment_appointment"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_appointment_manager'))]"/>
+    </record>
+</odoo>

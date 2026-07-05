@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sale_custom_wizard,sale.custom.wizard.access,model_sale_custom_wizard,base.group_user,1,1,1,0
+access_installation_details,installation.details.access,model_installation_details,base.group_user,1,1,1,0
+access_installation_base,installation.base.access,model_installation_base,base.group_user,1,1,1,1
+access_installation_details_manager,installation.details.manager.access,model_installation_details,base.group_system,1,1,1,1
+access_installation_detail_line_user,installation.detail.line.user.access,model_installation_detail_line,base.group_user,1,1,1,0
+access_installation_detail_line_manager,installation.detail.line.manager.access,model_installation_detail_line,base.group_system,1,1,1,1
+access_sale_base_wizard_user,sale.base.wizard.user.access,model_sale_base_wizard,base.group_user,1,1,1,0
+access_sale_base_wizard_manager,sale.base.wizard.manager.access,model_sale_base_wizard,base.group_system,1,1,1,1

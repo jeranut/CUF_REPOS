@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="appointment_approval.AppointmentCalendarCommonRenderer.event" t-inherit="web.CalendarCommonRenderer.event" t-inherit-mode="primary">
+        <!-- Icône "début" à côté de l'heure de début déjà affichée. -->
+        <xpath expr="//span[hasclass('fc-time')]" position="before">
+            <i class="fa fa-calendar me-1" role="img" aria-label="Début"/>
+        </xpath>
+        <!-- Icône "fin/durée" + heure de fin, juste après l'heure de début.
+             Le libellé (heure de fin) est masqué en vue Mois par manque de
+             place ; l'icône reste visible dans les deux vues. -->
+        <xpath expr="//span[hasclass('fc-time')]" position="after">
+            <i class="fa fa-clock-o mx-1" role="img" aria-label="Fin"/>
+            <span t-if="!isMonth" class="d-none d-lg-inline fc-time-end" t-esc="endTime"/>
+        </xpath>
+        <!-- Icône "personnes" sous le titre, toujours affichée (avec un texte
+             de repli si rien n'est renseigné) pour un rendu identique sur
+             tous les événements. Pour une invitation, affiche le nombre de
+             personnes invitées plutôt que le visiteur (qui ne s'applique pas
+             à ce type). Même règle qu'au-dessus : le texte est masqué en vue
+             Mois, l'icône reste toujours visible. -->
+        <xpath expr="//div[hasclass('o_event_title')]" position="after">
+            <div class="o_appointment_partner text-truncate d-flex align-items-center gap-1">
+                <i class="fa fa-users" role="img" aria-label="Personnes"/>
+                <span t-if="!isMonth and rawRecord.event_type == 'invitation'"
+                      t-esc="rawRecord.invited_partner_ids.length ? rawRecord.invited_partner_ids.length + ' personne(s)' : 'Non représenté'"/>
+                <span t-if="!isMonth and rawRecord.event_type != 'invitation'"
+                      t-esc="rawRecord.partner_id ? rawRecord.partner_id[1] : 'Non renseigné'"/>
+            </div>
+        </xpath>
+        <xpath expr="//div[hasclass('fc-content')]" position="inside">
+            <span t-if="rawRecord.state == 'rescheduled'"
+                  class="badge bg-danger o_appointment_rescheduled_badge">Reprogrammé</span>
+        </xpath>
+    </t>
+
+</templates>

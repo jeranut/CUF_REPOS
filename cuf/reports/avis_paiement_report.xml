@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ACTION DU RAPPORT -->
+    <record id="action_report_avis_paiement" model="ir.actions.report">
+        <field name="name">Avis de Paiement</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">cuf.report_avis_paiement</field>
+        <field name="print_report_name">'Avis de Paiement - %s' % (object.name or '')</field>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- TEMPLATE -->
+    <template id="report_avis_paiement">
+        <t t-call="web.html_container">
+            <t t-call="web.basic_layout">
+                <t t-foreach="docs" t-as="o">
+
+                    <t t-set="data" t-value="o.get_avis_paiement_data()"/>
+                    <t t-set="installations" t-value="data['installations']"/>
+                    <t t-set="total_surface" t-value="data['total_surface']"/>
+                    <t t-set="tarif_unitaire" t-value="data['tarif_unitaire']"/>
+                    <t t-set="montant_lettres" t-value="data['montant_lettres']"/>
+                    <t t-set="company" t-value="o.company_id or env.company"/>
+
+                    <style>
+                        @page {
+                        size: A4;
+                        margin: 2cm;
+                        }
+
+                        .page {
+                        font-family: Arial, sans-serif;
+                        font-size: 12px;
+                        color: #000;
+                        }
+
+                        /* TABLE HEADER */
+                        .header-table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        margin-bottom: 15px;
+                        }
+
+                        .header-table td {
+                        vertical-align: top;
+                        padding: 8px;
+                        }
+
+                        .header-right {
+
+                        }
+
+                        /* BOXES */
+                        .box {
+                        padding: 6px;
+                        margin-top: 6px;
+                        text-align: left;
+                        font-size: 15px;
+                        }
+                        .box2 {
+                        padding: 6px;
+                        margin-top: 6px;
+                        text-align: left;
+                        font-size: 15px;
+                        }
+
+                        /* TEXT */
+                        .justified {
+                        text-align: justify;
+                        text-indent: 2.5em;
+                        line-height: 1.44;
+                        margin: 10px 0;
+                        font-size: 16px;
+                        }
+
+                        .calc {
+                        text-align: justify;
+                        font-size: 15px;
+                        margin-left: 30px;
+                        margin-top: 10px;
+                        }
+
+                        .installation-list {
+                        margin-left: 30px;
+                        margin-top: 10px;
+                        }
+
+                        .installation-item {
+                        margin-bottom: 8px;
+                        font-size: 15px;
+                        }
+
+                        .amount {
+                        text-align: left;
+                        font-size: 15px;
+                        font-weight: bold;
+                        margin-left: 30px;
+                        margin-top: 20px;
+                        }
+
+                        .signature {
+                        text-align: right;
+                        margin-top: 40px;
+                        }
+
+                        .footer {
+                        font-size: 10px;
+                        margin-top: 30px;
+                        }
+                    </style>
+
+                    <div class="page">
+
+                        <!-- ================= HEADER ================= -->
+                        <table class="header-table">
+                            <tr>
+
+                                <!-- GAUCHE -->
+                                <td width="45%" style="text-align:center;">
+
+                                    <t t-if="company.logo">
+                                        <img t-att-src="'data:image/png;base64,' + company.logo.decode()"
+                                             style="width:70px; margin-bottom:6px; display:block; margin-left:auto; margin-right:auto;"/>
+                                        <br/>
+                                    </t>
+
+                                    <div style="font-weight:bold; font-size:16px; text-decoration:underline;">
+                                        <strong>COMMUNE URBAINE DE <br/>FIANARANTSOA</strong><br/><br/>
+                                        <strong>DIRECTION DES INFRASTRUCTURES ET <br/></strong><br/>
+                                        <strong>SERVICE EQUIPEMENTS MARCHANDS ET <br/>TOURISME</strong>
+                                    </div>
+
+                                </td>
+
+                                <!-- DROITE -->
+                                <td width="55%" class="header-right">
+
+                                    <div style="text-align:center; font-weight:bold; font-size:16px; text-decoration:underline;">
+                                        AVIS DE PAIEMENT <br/><br/>
+                                        7261<br/><br/><br/>
+                                    </div>
+
+                                    <!-- PARTENAIRE -->
+                                    <div class="box">
+                                        <t t-esc="installations and installations[0]['partner_name'] or ''"/> <br/>
+                                    </div>
+
+                                    <!-- FOKONTANY + SECTEUR -->
+                                    <div class="box2">
+                                        <t t-esc="installations and installations[0]['fokontany'] + ' - ' + installations[0]['secteur'] or ''"/>
+                                    </div>
+
+                                </td>
+                            </tr>
+                        </table>
+                        <br/><br/><br/>
+
+                        <!-- ================= CONTENU ================= -->
+                        <div class="justified">
+                            <strong>
+                                N° _______- CUF/2ADJ/DIEM/SET/P.Pub-26
+                            </strong>
+                        </div>
+                        <br/><br/>
+                        <div class="justified">
+                            En application de l'Arrêté N° 99-CUF/CAB.2025 du 25 Août 2025,
+                            fixant les tarifs de la taxe sur la publicité au sein du territoire
+                            de la Commune Urbaine de Fianarantsoa.
+                            <br/>
+                        </div>
+
+                        <div class="justified">
+                            Vous êtes invités à vous présenter auprès du Régisseur des Recettes
+                            de la Commune Urbaine de Fianarantsoa pour y verser la somme détaillée ci-dessous :
+                        </div>
+                        <br/>
+
+                        <!-- ================= LISTE DES INSTALLATIONS ================= -->
+                        <div class="installation-list">
+                            <t t-foreach="installations or []" t-as="install" t-index="idx">
+                                <t t-foreach="install['lignes'] or []" t-as="line" t-index="lidx">
+                                    <div class="installation-item">
+                                        <strong>- Panneau <t t-esc="(idx or 0) + 1"/>.<t t-esc="(lidx or 0) + 1"/> :</strong>
+                                        (<t t-esc="line['longueur']"/> m ×
+                                        <t t-esc="line['largeur']"/> m) =
+                                        <t t-esc="'%.3f' % (line['surface'] or 0)"/> m²<br/>
+                                        <span>
+                                            <t t-esc="install.get('fokontany','')"/> /
+                                            <t t-esc="install.get('quartier','')"/> /
+                                            <t t-esc="install.get('secteur','')"/> /
+                                            <t t-esc="install.get('proximite','')"/>
+                                        </span>
+                                    </div>
+                                </t>
+                            </t>
+                        </div>
+
+
+                        <!-- ================= CALCUL ================= -->
+                        <div class="calc">
+                            <div style="margin-top:6px;">
+                                <strong>- Surface totale :</strong> <t t-esc="'%.3f' % total_surface"/> m²
+                            </div>
+
+                            <div style="margin-top:6px;">
+                                <strong>- Nombre de panneaux :</strong> <t t-esc="len(installations)"/>
+                            </div>
+
+                            <div style="margin-top:6px;">
+                                <strong>- Montant à payer :</strong>
+                                <t t-esc="'{:,.0f}'.format(tarif_unitaire).replace(',', ' ')"/> Ar ×
+                                <t t-esc="'%.3f' % total_surface"/> m² =
+                                <t t-esc="'{:,.0f}'.format(tarif_unitaire * total_surface).replace(',', ' ')"/> Ar
+                            </div>
+                        </div>
+                        <br/>
+
+                        <!-- ================= TOTAL ================= -->
+                        <div class="amount" style="margin-top:10px;">
+                            Arrêté le présent Avis de Paiement à la somme de :
+                            ARIARY <t t-esc="montant_lettres.upper()"/>
+                            (Ariary
+                            <t t-esc="'{:,.0f}'.format(o.amount_total).replace(',', ' ')"/>
+                            )
+                        </div>
+
+                        <!-- ================= FOOTER ================= -->
+                        <div class="footer">
+                            ______________________________________________________________________________
+                            <strong>NB :</strong> La quittance justifiant le paiement des droits doit être
+                            présentée au Service des Équipements et du Tourisme de la Commune Urbaine de
+                            Fianarantsoa dans un délai de trois (03) jours.<br/>
+                            Tsy maintsy aseho ao anatin'ny 03 andro ny tapakila nandoavam-bola.
+                        </div>
+
+                    </div>
+
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

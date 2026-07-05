@@ -1,0 +1,46 @@
+// Les classes natives .o_calendar_color_N (voir calendar_renderer.scss du
+// module web) sont scopées à ".o_calendar_renderer .fc-view" et ne
+// produisent donc rien en dehors du widget FullCalendar. La légende vit
+// dans l'en-tête du control panel, hors de ce scope : on reproduit ici
+// exactement le même dégradé ("couleur subtile" = mix avec le blanc à 55%)
+// que celui utilisé pour le fond réel des cartes, afin que les pastilles de
+// la légende correspondent pixel pour pixel aux couleurs des événements.
+// .o_calendar_container (calendar_controller.scss du module web) est une
+// grille CSS avec des zones nommées "head"/"cal"/"side" ; seuls les éléments
+// ayant une grid-area explicite y sont correctement positionnés. On ajoute
+// ici une zone "legend" dédiée, scopée à la classe modificatrice
+// ".o_appointment_calendar_container" (présente uniquement sur la vue
+// calendrier de ce module, voir appointment_calendar_controller.xml), pour
+// que la légende s'affiche sous l'en-tête au lieu d'atterrir hors-grille.
+.o_appointment_calendar_container {
+    @include media-breakpoint-up(md) {
+        grid-template: auto auto 1fr / 1fr auto;
+        grid-template-areas:
+            "head head"
+            "legend legend"
+            "cal side";
+    }
+}
+
+.o_appointment_calendar_legend {
+    grid-area: legend;
+
+    .o_appointment_legend_badge {
+        border: 1px solid rgba(0, 0, 0, 0.15);
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+    @for $i from 1 through length($o-colors-complete) {
+        $color: nth($o-colors-complete, $i);
+        $color-subtle: mix($o-white, $color, 55%);
+
+        .o_calendar_color_#{$i - 1} {
+            background-color: $color-subtle;
+            // Même règle que pour les cartes du calendrier (calendar_renderer.scss) :
+            // texte noir ou blanc selon le contraste avec le fond, pour rester lisible
+            // même sur les couleurs sombres (ex: rouge "Refusé").
+            color: color-contrast($color-subtle);
+        }
+    }
+}

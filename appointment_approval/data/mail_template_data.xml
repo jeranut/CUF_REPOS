@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mail_template_appointment_refused" model="mail.template">
+        <field name="name">Rendez-vous : refus</field>
+        <field name="model_id" ref="model_appointment_appointment"/>
+        <field name="subject">Votre rendez-vous "{{ object.name }}" a été refusé</field>
+        <field name="email_to">{{ object.partner_id.email }}</field>
+        <field name="body_html" type="html">
+            <div style="margin: 0px; padding: 0px;">
+                <p>Bonjour {{ object.partner_id.name or '' }},</p>
+                <p>
+                    Nous sommes désolés de vous informer que votre rendez-vous
+                    "<strong>{{ object.name }}</strong>" prévu le
+                    {{ object.date_start.strftime('%d/%m/%Y %H:%M') }}
+                    a été refusé.
+                </p>
+                <p>Motif : {{ object.refusal_reason or 'non précisé' }}</p>
+                <p>N'hésitez pas à nous contacter pour convenir d'une autre date.</p>
+            </div>
+        </field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+    <record id="mail_template_appointment_rescheduled" model="mail.template">
+        <field name="name">Rendez-vous : nouvelle heure proposée</field>
+        <field name="model_id" ref="model_appointment_appointment"/>
+        <field name="subject">Nouvelle heure proposée pour votre rendez-vous "{{ object.name }}"</field>
+        <field name="email_to">{{ object.partner_id.email }}</field>
+        <field name="body_html" type="html">
+            <div style="margin: 0px; padding: 0px;">
+                <p>Bonjour {{ object.partner_id.name or '' }},</p>
+                <p>
+                    Une nouvelle heure est proposée pour votre rendez-vous
+                    "<strong>{{ object.name }}</strong>" :
+                </p>
+                <p>
+                    Du {{ object.proposed_date_start.strftime('%d/%m/%Y %H:%M') }}
+                    au {{ object.proposed_date_end.strftime('%d/%m/%Y %H:%M') }}.
+                </p>
+                <p>Message : {{ object.propose_reason or 'non précisé' }}</p>
+                <p>Merci de nous confirmer si cette nouvelle heure vous convient.</p>
+            </div>
+        </field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+</odoo>

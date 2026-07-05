@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ===================== FORM ===================== -->
+    <record id="view_appointment_form" model="ir.ui.view">
+        <field name="name">appointment.appointment.form</field>
+        <field name="model">appointment.appointment</field>
+        <field name="arch" type="xml">
+            <form string="Rendez-vous">
+                <header>
+                    <button name="action_submit" string="Soumettre au manager" type="object"
+                            class="btn-primary" invisible="state != 'draft'"/>
+
+                    <button name="action_confirm" string="Confirmer" type="object"
+                            class="btn-primary"
+                            invisible="state != 'pending'"
+                            groups="appointment_approval.group_appointment_manager"/>
+                    <button name="action_open_refuse_wizard" string="Refuser" type="object"
+                            class="btn-danger"
+                            invisible="state not in ('pending', 'rescheduled')"
+                            groups="appointment_approval.group_appointment_manager"/>
+                    <button name="action_open_propose_wizard" string="Proposer une autre heure" type="object"
+                            invisible="state != 'pending' or event_type == 'invitation'"
+                            groups="appointment_approval.group_appointment_manager"/>
+
+                    <button name="action_accept_proposal" string="Accepter la nouvelle heure" type="object"
+                            class="btn-primary" invisible="state != 'rescheduled'"/>
+                    <button name="action_reject_proposal" string="Refuser la nouvelle heure" type="object"
+                            class="btn-danger" invisible="state != 'rescheduled'"/>
+
+                    <button name="action_reset_to_draft" string="Repasser en brouillon" type="object"
+                            invisible="state == 'draft'"
+                            groups="appointment_approval.group_appointment_manager"/>
+
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,pending,confirmed"/>
+                </header>
+                <sheet>
+                    <field name="is_manager" invisible="1"/>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="state != 'rescheduled'">
+                        Le manager propose une nouvelle heure : du
+                        <field name="proposed_date_start" readonly="1" class="oe_inline"/>
+                        au
+                        <field name="proposed_date_end" readonly="1" class="oe_inline"/>.
+                        <br/>
+                        <field name="propose_reason" readonly="1"/>
+                    </div>
+                    <div class="alert alert-danger" role="alert"
+                         invisible="state != 'refused'">
+                        Motif du refus : <field name="refusal_reason" readonly="1" class="oe_inline"/>
+                    </div>
+
+                    <field name="event_type" widget="radio" options="{'horizontal': true}"
+                           readonly="state != 'draft'"/>
+
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Objet du rendez-vous"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="location"/>
+                        </group>
+                        <group>
+                            <field name="secretary_id"/>
+                            <field name="manager_id"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                        </group>
+                        <group>
+                            <field name="calendar_event_id" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Notes">
+                            <field name="notes"/>
+                        </page>
+                        <page string="Invitation" invisible="event_type != 'invitation'">
+                            <group>
+                                <field name="invited_partner_ids" widget="many2many_tags"
+                                       readonly="not is_manager"/>
+                                <field name="manager_notes" readonly="not is_manager"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- ===================== TREE / LIST ===================== -->
+    <record id="view_appointment_tree" model="ir.ui.view">
+        <field name="name">appointment.appointment.tree</field>
+        <field name="model">appointment.appointment</field>
+        <field name="arch" type="xml">
+            <tree string="Rendez-vous" decoration-danger="state == 'refused'"
+                  decoration-warning="state in ('pending','rescheduled')"
+                  decoration-success="state == 'confirmed'">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="secretary_id"/>
+                <field name="manager_id"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- ===================== KANBAN ===================== -->
+    <record id="view_appointment_kanban" model="ir.ui.view">
+        <field name="name">appointment.appointment.kanban</field>
+        <field name="model">appointment.appointment</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_small_column">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="manager_id"/>
+                <field name="date_start"/>
+                <field name="state"/>
+                <field name="color"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="#{kanban_color(record.color.raw_value)} oe_kanban_card oe_kanban_global_click">
+                            <strong><field name="name"/></strong>
+                            <div><field name="partner_id"/></div>
+                            <div>
+                                <i class="fa fa-user" title="Manager" role="img" aria-label="Manager"/> <field name="manager_id"/>
+                            </div>
+                            <div>
+                                <i class="fa fa-clock-o" title="Horaire" role="img" aria-label="Horaire"/> <field name="date_start"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ===================== CALENDAR ===================== -->
+    <record id="view_appointment_calendar" model="ir.ui.view">
+        <field name="name">appointment.appointment.calendar</field>
+        <field name="model">appointment.appointment</field>
+        <field name="arch" type="xml">
+            <calendar string="Rendez-vous" date_start="date_start" date_stop="date_end"
+                      color="color" mode="week" quick_create="0"
+                      js_class="appointment_calendar">
+                <field name="name"/>
+                <field name="event_type"/>
+                <field name="partner_id"/>
+                <!-- Toujours invisible dans le corps générique de la popover
+                     (le widget many2many_tags n'y est pas éditable et ne
+                     résout pas les noms correctement en lecture seule) :
+                     affiché à la place via un bloc dédié éditable, voir
+                     appointment_calendar_common_popover.xml. Reste récupéré
+                     dans rawRecord pour les icônes des cartes. -->
+                <field name="invited_partner_ids" invisible="1"/>
+                <field name="manager_id"/>
+                <field name="secretary_id"/>
+                <field name="state"/>
+                <field name="proposed_date_start" invisible="state != 'rescheduled'"/>
+                <field name="proposed_date_end" invisible="state != 'rescheduled'"/>
+                <field name="propose_reason" invisible="state != 'rescheduled'"/>
+            </calendar>
+        </field>
+    </record>
+
+    <!-- ===================== SEARCH ===================== -->
+    <record id="view_appointment_search" model="ir.ui.view">
+        <field name="name">appointment.appointment.search</field>
+        <field name="model">appointment.appointment</field>
+        <field name="arch" type="xml">
+            <search string="Rendez-vous">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="manager_id"/>
+                <field name="secretary_id"/>
+                <filter string="En attente" name="filter_pending" domain="[('state','=','pending')]"/>
+                <filter string="Nouvelle heure proposée" name="filter_rescheduled" domain="[('state','=','rescheduled')]"/>
+                <filter string="Confirmés" name="filter_confirmed" domain="[('state','=','confirmed')]"/>
+                <filter string="Refusés" name="filter_refused" domain="[('state','=','refused')]"/>
+                <separator/>
+                <filter string="Mes rendez-vous à valider" name="filter_my_manager"
+                        domain="[('manager_id','=',uid)]"/>
+                <filter string="Créés par moi" name="filter_my_secretary"
+                        domain="[('secretary_id','=',uid)]"/>
+                <group expand="0" string="Regrouper par">
+                    <filter string="Statut" name="groupby_state" context="{'group_by':'state'}"/>
+                    <filter string="Manager" name="groupby_manager" context="{'group_by':'manager_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ===================== ACTION ===================== -->
+    <record id="action_appointment_appointment" model="ir.actions.act_window">
+        <field name="name">Rendez-vous</field>
+        <field name="res_model">appointment.appointment</field>
+        <field name="view_mode">calendar,tree,kanban,form</field>
+        <field name="search_view_id" ref="view_appointment_search"/>
+        <field name="context">{'search_default_filter_my_manager': 0}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créez votre premier rendez-vous
+            </p>
+            <p>
+                La secrétaire saisit le rendez-vous, le manager peut le confirmer,
+                le refuser ou proposer une autre heure.
+            </p>
+        </field>
+    </record>
+
+    <!-- ===================== MENUS ===================== -->
+    <menuitem id="menu_appointment_root" name="Rendez-vous" sequence="50"
+              web_icon="appointment_approval,static/description/icon.png"
+              groups="appointment_approval.group_appointment_secretary"/>
+    <menuitem id="menu_appointment_all" name="Rendez-vous"
+              parent="menu_appointment_root"
+              action="action_appointment_appointment" sequence="10"
+              groups="appointment_approval.group_appointment_secretary"/>
+
+</odoo>

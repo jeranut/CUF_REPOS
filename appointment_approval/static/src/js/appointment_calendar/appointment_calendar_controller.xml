@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="appointment_approval.AppointmentCalendarController" t-inherit="web.CalendarController" t-inherit-mode="primary">
+        <!-- .o_calendar_container est une grille CSS (voir calendar_controller.scss
+             du module web) avec des zones nommées "head"/"cal"/"side" ; seul
+             .o_calendar_header a une grid-area assignée. Un simple <div> ajouté
+             comme frère de .o_calendar_header n'a pas de grid-area et se
+             retrouve donc placé par le navigateur dans une ligne implicite
+             après tout le reste (d'où la légende qui atterrissait en bas de
+             page, hors du control panel). On ajoute une classe dédiée pour
+             définir une grid-area "legend" scopée à cette vue uniquement. -->
+        <xpath expr="//div[hasclass('o_calendar_container')]" position="attributes">
+            <attribute name="class" add="o_appointment_calendar_container" separator=" "/>
+        </xpath>
+        <xpath expr="//div[hasclass('o_calendar_header')]" position="after">
+            <div class="o_appointment_calendar_legend d-flex flex-wrap align-items-center gap-2 px-3 py-2 border-bottom small">
+                <span t-foreach="legend" t-as="item" t-key="item.state"
+                      t-attf-class="o_appointment_legend_badge o_calendar_color_{{item.color}} rounded px-2 py-1">
+                    <t t-esc="item.label"/>
+                </span>
+            </div>
+        </xpath>
+    </t>
+
+</templates>

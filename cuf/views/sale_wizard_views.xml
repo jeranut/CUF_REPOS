@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sale_custom_wizard_form" model="ir.ui.view">
+        <field name="name">sale.custom.wizard.form</field>
+        <field name="model">sale.custom.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Détails d'installation - Panneau">
+                <header>
+                    <button name="action_validate" type="object" string="Valider" class="btn-primary"/>
+                    <button name="action_cancel" type="object" string="Annuler" class="btn-secondary"/>
+                </header>
+
+                <sheet>
+                    <!-- Titre -->
+                    <div class="oe_title" style="text-align: center; margin-bottom: 20px;">
+                        <h2>📋 Formulaire d'installation de panneau</h2>
+                    </div>
+
+                    <!-- SECTION 1: INFORMATIONS DE BASE -->
+                    <div style="border: 1px solid #dee2e6; border-radius: 5px; margin-bottom: 20px; padding: 15px;">
+                        <div style="font-weight: bold; margin-bottom: 15px; color: #1565c0; font-size: 16px; border-bottom: 2px solid #1565c0; padding-bottom: 5px;">
+                            📋 INFORMATIONS DE BASE
+                        </div>
+                        <group>
+                            <group>
+                                <field name="sale_order_id" readonly="1" string="Commande" widget="many2one"/>
+                                <field name="partner_id" readonly="1" string="Propriétaire" widget="many2one"/>
+                            </group>
+                            <group>
+                                <field name="product_id" string="Type de panneau" required="1" widget="many2one"/>
+                                <field name="date_installation" string="Date d'installation" required="1"/>
+                            </group>
+                        </group>
+                    </div>
+
+                    <!-- SECTION 2: DIMENSIONS -->
+                    <div style="border: 1px solid #dee2e6; border-radius: 5px; margin-bottom: 20px; padding: 15px;">
+                        <div style="font-weight: bold; margin-bottom: 15px; color: #7b1fa2; font-size: 16px; border-bottom: 2px solid #7b1fa2; padding-bottom: 5px;">
+                            📐 DIMENSIONS
+                        </div>
+                        <group>
+                            <group>
+                                <field name="longueur" string="Longueur (m)" required="1"/>
+                            </group>
+                            <group>
+                                <field name="largeur" string="Largeur (m)" required="1"/>
+                            </group>
+                            <group>
+                                <field name="surface" string="Surface calculée (m²)" readonly="1" widget="float"/>
+                            </group>
+                        </group>
+                    </div>
+
+                    <!-- SECTION 3: LOCALISATION -->
+                    <div style="border: 1px solid #dee2e6; border-radius: 5px; margin-bottom: 20px; padding: 15px;">
+                        <div style="font-weight: bold; margin-bottom: 15px; color: #2e7d32; font-size: 16px; border-bottom: 2px solid #2e7d32; padding-bottom: 5px;">
+                            📍 LOCALISATION
+                        </div>
+                        <group>
+                            <group>
+                                <field name="fokontany" string="Fokontany" required="1"/>
+                                <field name="quartier" string="Quartier" required="1"/>
+                            </group>
+                            <group>
+                                <field name="secteur" string="Secteur" required="1"/>
+                                <field name="proximite" string="Proximité"/>
+                            </group>
+                            <group>
+                                <field name="latitude" string="Latitude" digits="[10, 6]"/>
+                                <field name="longitude" string="Longitude" digits="[10, 6]"/>
+                            </group>
+                        </group>
+                    </div>
+
+                    <!-- SECTION 4: CARACTÉRISTIQUES TECHNIQUES -->
+                    <div style="border: 1px solid #dee2e6; border-radius: 5px; margin-bottom: 20px; padding: 15px;">
+                        <div style="font-weight: bold; margin-bottom: 15px; color: #ef6c00; font-size: 16px; border-bottom: 2px solid #ef6c00; padding-bottom: 5px;">
+                            ⚙️ CARACTÉRISTIQUES TECHNIQUES
+                        </div>
+                        <group>
+                            <group>
+                                <field name="nature" string="Nature" required="1" widget="radio"/>
+                                <field name="support" string="Support" required="1" widget="radio"/>
+                            </group>
+                            <group>
+                                <field name="orientation_route" string="Orientation route" required="1" widget="radio"/>
+                                <field name="hauteur_sol" string="Hauteur sol (m)" required="1"/>
+                            </group>
+                        </group>
+                    </div>
+
+                    <!-- SECTION 5: CONTENU -->
+                    <div style="border: 1px solid #dee2e6; border-radius: 5px; margin-bottom: 20px; padding: 15px;">
+                        <div style="font-weight: bold; margin-bottom: 15px; color: #c2185b; font-size: 16px; border-bottom: 2px solid #c2185b; padding-bottom: 5px;">
+                            🎨 CONTENU
+                        </div>
+                        <group>
+                            <group>
+                                <field name="contenu_affiche" string="Contenu affiché" required="1" widget="radio"/>
+                            </group>
+                            <group>
+                                <field name="type_contenu" string="Type de contenu" required="1" widget="radio"/>
+                            </group>
+                            <group>
+                                <field name="periodicite" string="Périodicité" required="1" widget="radio"/>
+                            </group>
+                        </group>
+                    </div>
+
+                    <!-- SECTION 6: ÉTAT ET CONFORMITÉ -->
+                    <div style="border: 1px solid #dee2e6; border-radius: 5px; margin-bottom: 20px; padding: 15px;">
+                        <div style="font-weight: bold; margin-bottom: 15px; color: #c62828; font-size: 16px; border-bottom: 2px solid #c62828; padding-bottom: 5px;">
+                            📋 ÉTAT ET CONFORMITÉ
+                        </div>
+                        <group>
+                            <group>
+                                <field name="etat_general" string="État général" required="1" widget="radio"/>
+                                <field name="conformite" string="Conformité" required="1" widget="radio"/>
+                            </group>
+                            <group>
+                                <field name="numero_permis" string="Numéro de permis"/>
+                            </group>
+                        </group>
+                    </div>
+
+                    <!-- SECTION 7: OBSERVATIONS -->
+                    <div style="border: 1px solid #dee2e6; border-radius: 5px; margin-bottom: 20px; padding: 15px;">
+                        <div style="font-weight: bold; margin-bottom: 15px; color: #f57f17; font-size: 16px; border-bottom: 2px solid #f57f17; padding-bottom: 5px;">
+                            📝 OBSERVATIONS
+                        </div>
+                        <field name="observation" nolabel="1" placeholder="Observations complémentaires..." style="width: 100%; min-height: 80px;"/>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_sale_custom_wizard" model="ir.actions.act_window">
+        <field name="name">Nouvelle installation</field>
+        <field name="res_model">sale.custom.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+    </record>
+</odoo>
