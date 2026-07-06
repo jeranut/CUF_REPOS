@@ -11,7 +11,8 @@
             <tree string="Installations panneaux" default_order="sale_order_id">
                 <field name="reference"/>
                 <field name="partner_id"/>
-                <field name="fokontany"/>
+                <field name="fokontany_id"/>
+                <field name="fokontany" readonly="1" optional="hide"/>
                 <field name="quartier"/>
                 <field name="product_id"/>
                 <field name="total_surface"/>
@@ -27,7 +28,8 @@
         <tree string="Base installation" create="true" edit="true" delete="false">
             <!-- Add optional="show" to enable column filtering -->
             <field name="state" widget="badge" decoration-success="state == 'done'" decoration-warning="state == 'draft'" decoration-danger="state == 'cancel'"/>
-            <field name="fokontany" optional="show"/>
+            <field name="fokontany_id" optional="show"/>
+            <field name="fokontany" readonly="1" optional="hide"/>
             <field name="prop" optional="show"/>
             <field name="quartier" optional="show"/>
             <field name="secteur" optional="show"/>
@@ -57,14 +59,15 @@
                 <!-- TITRE -->
                 <div class="oe_title">
                     <h1>
-                        <field name="fokontany" placeholder="Fokontany" class="bg-light-input" readonly="1"/>
+                        <field name="fokontany_id" placeholder="Fokontany" class="bg-light-input" readonly="1"/>
                     </h1>
                 </div>
 
                 <!-- LOCALISATION -->
                 <group string="Localisation">
                     <group>
-                        <field name="fokontany" class="bg-light-input" />
+                        <field name="fokontany_id" class="bg-light-input" />
+                        <field name="fokontany" string="Fokontany (ancien)" class="bg-light-input" readonly="1"/>
                         <field name="quartier" class="bg-light-input" />
                         <field name="secteur" class="bg-light-input" />
                         <field name="proximite" class="bg-light-input" />
@@ -125,8 +128,25 @@
                         type="object"
                         string="Créer Sale Order"
                         class="btn-secondary"
-                        icon="fa-magic"/>
+                        icon="fa-magic"
+                        invisible="state != 'draft'"/>
+                <button name="action_draft"
+                        type="object"
+                        string="Repasser en brouillon"
+                        invisible="state == 'draft'"/>
+                <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
             </header>
+        </xpath>
+        <xpath expr="//div[hasclass('oe_title')]" position="before">
+            <div class="oe_button_box" name="button_box">
+                <button name="action_view_installation_details"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-file-text-o"
+                        invisible="not installation_details_ids">
+                    <field name="installation_details_ids" widget="statinfo" string="Installation(s)"/>
+                </button>
+            </div>
         </xpath>
     </field>
 </record>
@@ -139,7 +159,8 @@
         <search>
             <!-- Search field for quick text search -->
             <field name="prop" string="Propriétaire" filter_domain="['|', ('prop', 'ilike', self), ('fokontany', 'ilike', self)]"/>
-            <field name="fokontany"/>
+            <field name="fokontany_id"/>
+            <field name="fokontany" string="Fokontany (ancien)"/>
             <field name="quartier"/>
             <field name="secteur"/>
 
@@ -173,7 +194,8 @@
             <separator/>
 
             <!-- Group By options -->
-            <filter string="Grouper par Fokontany" name="group_fokontany" context="{'group_by': 'fokontany'}"/>
+            <filter string="Grouper par Fokontany" name="group_fokontany_id" context="{'group_by': 'fokontany_id'}"/>
+            <filter string="Grouper par Fokontany (ancien)" name="group_fokontany" context="{'group_by': 'fokontany'}"/>
             <filter string="Grouper par Propriétaire" name="group_prop" context="{'group_by': 'prop'}"/>
             <filter string="Grouper par Nature" name="group_nature" context="{'group_by': 'nature'}"/>
             <filter string="Grouper par Secteur" name="group_secteur" context="{'group_by': 'secteur'}"/>
@@ -183,6 +205,11 @@
 
             <!-- For date range selection (if needed) -->
             <filter string="Date d'installation" name="date_filter" date="date_installation"/>
+
+            <searchpanel>
+                <field name="state" select="multi" icon="fa-tasks"/>
+                <field name="fokontany_id" select="multi" icon="fa-map-o" enable_counters="1"/>
+            </searchpanel>
         </search>
     </field>
 </record>
@@ -210,6 +237,53 @@
         </search>
     </field>
 </record>
+
+    <!-- ============================= -->
+    <!-- Vue SEARCH -->
+    <!-- ============================= -->
+    <record id="view_installation_details_search" model="ir.ui.view">
+        <field name="name">installation.details.search</field>
+        <field name="model">installation.details</field>
+        <field name="arch" type="xml">
+            <search string="Installations panneaux">
+                <field name="reference"/>
+                <field name="partner_id"/>
+                <field name="fokontany_id"/>
+                <field name="fokontany" string="Fokontany (ancien)"/>
+                <field name="quartier"/>
+                <field name="secteur"/>
+                <field name="product_id"/>
+
+                <separator/>
+
+                <filter string="Brouillon" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Régularisé" name="regularise" domain="[('state', '=', 'regularise')]"/>
+                <filter string="Annulé" name="cancelled" domain="[('state', '=', 'cancelled')]"/>
+
+                <separator/>
+
+                <filter string="Métallique" name="metalique" domain="[('nature', '=', 'metalique')]"/>
+                <filter string="Béton" name="beton" domain="[('nature', '=', 'beton')]"/>
+                <filter string="Bois" name="bois" domain="[('nature', '=', 'bois')]"/>
+
+                <group expand="0" string="Group By">
+                    <filter string="Fokontany" name="group_fokontany_id" context="{'group_by': 'fokontany_id'}"/>
+                    <filter string="Propriétaire" name="group_partner_id" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Type de panneau" name="group_product_id" context="{'group_by': 'product_id'}"/>
+                    <filter string="État" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+
+                <searchpanel>
+                    <field name="state" select="multi" icon="fa-tasks"/>
+                    <field name="nature" select="multi" icon="fa-cube"/>
+                    <field name="support" select="multi" icon="fa-anchor"/>
+                    <field name="product_id" select="multi" icon="fa-image" enable_counters="1"/>
+                    <field name="fokontany_id" select="multi" icon="fa-map-o" enable_counters="1"/>
+                    <field name="partner_id" select="multi" icon="fa-user" enable_counters="1"/>
+                </searchpanel>
+            </search>
+        </field>
+    </record>
 
     <!-- ============================= -->
     <!-- Vue FORM (inchangée) -->
@@ -240,6 +314,18 @@
 
 
                 <sheet>
+                    <field name="move_id" invisible="1"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_invoice"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-usd"
+                                invisible="not move_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Facture</span>
+                            </div>
+                        </button>
+                    </div>
                     <div class="oe_title">
                         <h1>
                             <field name="reference"/>
@@ -287,7 +373,8 @@
                         <page string="Localisation">
                             <group>
                                 <group>
-                                    <field name="fokontany"/>
+                                    <field name="fokontany_id"/>
+                                    <field name="fokontany" string="Fokontany (ancien)" readonly="1"/>
                                     <field name="quartier"/>
                                     <field name="secteur"/>
                                     <field name="proximite"/>
@@ -329,12 +416,14 @@
         <field name="res_model">installation.details</field>
         <field name="view_mode">tree,form</field>
         <field name="view_id" ref="view_installation_details_tree"/>
+        <field name="search_view_id" ref="view_installation_details_search"/>
     </record>
     <record id="action_installation_base" model="ir.actions.act_window">
         <field name="name">Installations base</field>
         <field name="res_model">installation.base</field>
         <field name="view_mode">tree,form</field>
         <field name="view_id" ref="view_installation_base_tree"/>
+        <field name="search_view_id" ref="view_installation_base_search"/>
     </record>
 
     <record id="action_installation_valider" model="ir.actions.server">

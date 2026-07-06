@@ -63,11 +63,20 @@ class InstallationDetails(models.Model):
     sale_order_line_id = fields.Many2one('sale.order.line', string='Ligne de commande', required=True)
     partner_id = fields.Many2one('res.partner', string='Propriétaire', related='sale_order_id.partner_id', readonly=True, store=True)
 
+    # Fiche de la Base des installations à l'origine de cet enregistrement
+    # (non renseigné pour les installations créées avant l'ajout de ce champ).
+    installation_base_id = fields.Many2one(
+        'installation.base',
+        string="Fiche Base d'origine",
+        readonly=True,
+    )
+
     # Champ pour relier à la facture
     move_id = fields.Many2one('account.move', string='Facture liée', readonly=True)
 
     # Localisation
-    fokontany = fields.Char(string='Fokontany', required=True)
+    fokontany = fields.Char(string='Fokontany (ancien, texte libre)', required=True)
+    fokontany_id = fields.Many2one('cuf.fokontany', string='Fokontany')
     quartier = fields.Char(string='Quartier', required=True)
     secteur = fields.Char(string='Secteur', required=True)
     proximite = fields.Char(string='Proximité')
@@ -131,6 +140,17 @@ class InstallationDetails(models.Model):
 
     def action_reset_to_draft(self):
         self.filtered(lambda r: r.state == 'cancelled').write({'state': 'draft'})
+
+    def action_view_invoice(self):
+        """Ouvre la facture liée (bouton intelligent du formulaire)."""
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'res_model': 'account.move',
+            'res_id': self.move_id.id,
+            'view_mode': 'form',
+            'target': 'current',
+        }
 
     def name_get(self):
         result = []

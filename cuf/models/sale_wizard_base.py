@@ -1,6 +1,8 @@
 from odoo import models, fields, api, _
 from odoo.exceptions import ValidationError
 
+from ..utils.mapping import normalize_nature, normalize_support
+
 
 class SaleBaseWizard(models.TransientModel):
     _name = 'sale.base.wizard'
@@ -57,7 +59,8 @@ class SaleBaseWizard(models.TransientModel):
     # LOCALISATION
     # =========================
 
-    fokontany = fields.Char(string="Fokontany")
+    fokontany = fields.Char(string="Fokontany (ancien, texte libre)")
+    fokontany_id = fields.Many2one('cuf.fokontany', string="Fokontany")
     quartier = fields.Char(string="Quartier")
     secteur = fields.Char(string="Secteur")
     proximite = fields.Char(string="Proximité")
@@ -162,25 +165,6 @@ class SaleBaseWizard(models.TransientModel):
                 normalized = unicodedata.normalize('NFKD', value).encode('ascii', 'ignore').decode().lower().strip()
                 return mapping.get(normalized, default)
 
-            nature_map = {
-                'bois': 'bois',
-                'beton': 'beton',
-                'béton': 'beton',
-                'metalique': 'metalique',
-                'métalique': 'metalique',
-            }
-
-            support_map = {
-                'poteau': 'poteau',
-                'facade': 'facade',
-                'façade': 'facade',
-                'mur': 'mur',
-                'totem': 'totem',
-                'abribus': 'abribus',
-                'habillage mural': 'mur',
-                'autre': 'autre',
-            }
-
             orientation_map = {
                 'perpendiculaire': 'perpendiculaire',
                 'parallele': 'parallele',
@@ -225,13 +209,15 @@ class SaleBaseWizard(models.TransientModel):
                 'largeur': base.largeur,
                 'surface': base.surface,
                 'fokontany': base.fokontany,
+                'fokontany_id': base.fokontany_id.id if base.fokontany_id else False,
                 'quartier': base.quartier,
                 'secteur': base.secteur,
                 'proximite': base.proximite,
                 'latitude': base.latitude,
                 'longitude': base.longitude,
-                'nature': map_selection(base.nature, nature_map, 'metalique'),
-                'support': map_selection(base.support, support_map, 'autre'),
+                # mapping mutualisé avec installation_base.py (cuf/utils/mapping.py)
+                'nature': normalize_nature(base.nature),
+                'support': normalize_support(base.support),
                 'orientation_route': map_selection(base.orientation_route, orientation_map, 'perpendiculaire'),
                 'hauteur_sol': base.hauteur_sol,
                 'contenu_affiche': map_selection(base.contenu_affiche, contenu_map, 'marque'),
@@ -282,11 +268,14 @@ class SaleBaseWizard(models.TransientModel):
         })
 
         # 🏗️ Créer installation.details
+        base_id = self.env.context.get('active_id')
         self.env['installation.details'].create({
             'sale_order_id': sale_order.id,
             'sale_order_line_id': order_line.id,
+            'installation_base_id': base_id,
             'product_id': self.product_id.id,
             'fokontany': self.fokontany,
+            'fokontany_id': self.fokontany_id.id if self.fokontany_id else False,
             'quartier': self.quartier,
             'secteur': self.secteur,
             'proximite': self.proximite,
@@ -311,7 +300,6 @@ class SaleBaseWizard(models.TransientModel):
         })
 
         self.state = 'done'
-        base_id = self.env.context.get('active_id')
         if base_id:
             base = self.env['installation.base'].browse(base_id)
             base.state = 'done'

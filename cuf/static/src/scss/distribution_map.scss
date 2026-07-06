@@ -1,0 +1,36 @@
+// Le wrapper auto-généré par Odoo pour ce widget de champ (o_field_widget +
+// o_field_<nom_du_widget>) est un flex item du .tab-pane du notebook. Sans
+// règle explicite, il s'effondre à width:0 (min-width:auto par défaut, et
+// notre .cuf_distribution_map n'a que des dimensions en % qui ne contribuent
+// à aucune largeur intrinsèque) — confirmé par diagnostic getBoundingClientRect
+// remontant la chaîne des parents.
+.o_field_widget.o_field_distribution_map {
+    display: flex;
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+}
+
+.cuf_distribution_map {
+    height: 500px;
+    width: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
+    border-radius: 4px;
+    position: relative;
+}
+
+.cuf_distribution_marker_pin svg {
+    display: block;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4));
+}
+
+.cuf_distribution_popup {
+    min-width: 180px;
+
+    .cuf_popup_actions {
+        margin-top: 8px;
+        display: flex;
+        gap: 4px;
+    }
+}

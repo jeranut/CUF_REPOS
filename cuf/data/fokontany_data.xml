@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <data>
+        <record id="fokontany_ambalabe" model="cuf.fokontany">
+            <field name="name">AMBALABE</field>
+        </record>
+        <record id="fokontany_ambalapaiso" model="cuf.fokontany">
+            <field name="name">AMBALAPAISO</field>
+        </record>
+        <record id="fokontany_ambalavato" model="cuf.fokontany">
+            <field name="name">AMBALAVATO</field>
+        </record>
+        <record id="fokontany_ambatoharanana" model="cuf.fokontany">
+            <field name="name">AMBATOHARANANA</field>
+        </record>
+        <record id="fokontany_ambatolahikisoa" model="cuf.fokontany">
+            <field name="name">AMBATOLAHIKISOA</field>
+        </record>
+        <record id="fokontany_ambatolahy_v" model="cuf.fokontany">
+            <field name="name">AMBATOLAHY V</field>
+        </record>
+        <record id="fokontany_ambatomena" model="cuf.fokontany">
+            <field name="name">AMBATOMENA</field>
+        </record>
+        <record id="fokontany_ambatovory" model="cuf.fokontany">
+            <field name="name">AMBATOVORY</field>
+        </record>
+        <record id="fokontany_ambodiharana" model="cuf.fokontany">
+            <field name="name">AMBODIHARANA</field>
+        </record>
+        <record id="fokontany_amontana" model="cuf.fokontany">
+            <field name="name">AMONTANA</field>
+        </record>
+        <record id="fokontany_ampitakely" model="cuf.fokontany">
+            <field name="name">AMPITAKELY</field>
+        </record>
+        <record id="fokontany_andohanatady" model="cuf.fokontany">
+            <field name="name">ANDOHANATADY</field>
+        </record>
+        <record id="fokontany_anjaninoro" model="cuf.fokontany">
+            <field name="name">ANJANINORO</field>
+        </record>
+        <record id="fokontany_ankazobe" model="cuf.fokontany">
+            <field name="name">ANKAZOBE</field>
+        </record>
+        <record id="fokontany_ankofafa_ambony" model="cuf.fokontany">
+            <field name="name">ANKOFAFA AMBONY</field>
+        </record>
+        <record id="fokontany_ankofafalahy_ambany" model="cuf.fokontany">
+            <field name="name">ANKOFAFALAHY AMBANY</field>
+        </record>
+        <record id="fokontany_antanifotsy_v" model="cuf.fokontany">
+            <field name="name">ANTANIFOTSY V</field>
+        </record>
+        <record id="fokontany_antarandolo" model="cuf.fokontany">
+            <field name="name">ANTARANDOLO</field>
+        </record>
+        <record id="fokontany_antsororokavo" model="cuf.fokontany">
+            <field name="name">ANTSOROROKAVO</field>
+        </record>
+        <record id="fokontany_beravina" model="cuf.fokontany">
+            <field name="name">BERAVINA</field>
+        </record>
+        <record id="fokontany_idanda" model="cuf.fokontany">
+            <field name="name">IDANDA</field>
+        </record>
+        <record id="fokontany_igaga" model="cuf.fokontany">
+            <field name="name">IGAGA</field>
+        </record>
+        <record id="fokontany_isada" model="cuf.fokontany">
+            <field name="name">ISADA</field>
+        </record>
+        <record id="fokontany_isaha" model="cuf.fokontany">
+            <field name="name">ISAHA</field>
+        </record>
+        <record id="fokontany_ivory" model="cuf.fokontany">
+            <field name="name">IVORY</field>
+        </record>
+        <record id="fokontany_mahazengy" model="cuf.fokontany">
+            <field name="name">MAHAZENGY</field>
+        </record>
+        <record id="fokontany_mandriandalana" model="cuf.fokontany">
+            <field name="name">MANDRIANDALANA</field>
+        </record>
+        <record id="fokontany_mokana" model="cuf.fokontany">
+            <field name="name">MOKANA</field>
+        </record>
+        <record id="fokontany_rova" model="cuf.fokontany">
+            <field name="name">ROVA</field>
+        </record>
+        <record id="fokontany_sahalava" model="cuf.fokontany">
+            <field name="name">SAHALAVA</field>
+        </record>
+        <record id="fokontany_soatsihadino" model="cuf.fokontany">
+            <field name="name">SOATSIHADINO</field>
+        </record>
+        <record id="fokontany_talatamaty" model="cuf.fokontany">
+            <field name="name">TALATAMATY</field>
+        </record>
+        <record id="fokontany_tambohobe" model="cuf.fokontany">
+            <field name="name">TAMBOHOBE</field>
+        </record>
+        <record id="fokontany_tanambao" model="cuf.fokontany">
+            <field name="name">TANAMBAO</field>
+        </record>
+        <record id="fokontany_tsaramandroso" model="cuf.fokontany">
+            <field name="name">TSARAMANDROSO</field>
+        </record>
+        <record id="fokontany_tsimanarirazana" model="cuf.fokontany">
+            <field name="name">TSIMANARIRAZANA</field>
+        </record>
+    </data>
+</odoo>

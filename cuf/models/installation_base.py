@@ -1,5 +1,9 @@
+from markupsafe import Markup
+
 from odoo import models, fields, api, _
 from odoo.exceptions import ValidationError, UserError
+
+from ..utils.mapping import normalize_nature, normalize_support
 
 
 # -----------------------------
@@ -21,9 +25,14 @@ class InstallationDetails(models.Model):
         ('done', 'Fait'),
         ('cancel', 'Annulé')
     ], string='État', default='draft', tracking=True, readonly=True, copy=False)
+    installation_details_ids = fields.One2many(
+        'installation.details', 'installation_base_id',
+        string='Installations générées',
+    )
 
     # Localisation
-    fokontany = fields.Char(string='Fokontany', tracking=True)
+    fokontany = fields.Char(string='Fokontany (ancien, texte libre)', tracking=True)
+    fokontany_id = fields.Many2one('cuf.fokontany', string='Fokontany', tracking=True)
     quartier = fields.Char(string='Quartier', tracking=True)
     secteur = fields.Char(string='Secteur', tracking=True)
     proximite = fields.Char(string='Proximité', help="Près de l'école, centre ville, etc.", tracking=True)
@@ -92,8 +101,24 @@ class InstallationDetails(models.Model):
                 rec.surface = ''
 
     def action_draft(self):
-        """Mettre en brouillon"""
+        """Mettre en brouillon.
+
+        Bloqué si une installation déjà générée depuis cette fiche a une
+        facture liée : repasser en brouillon permettrait de relancer le
+        traitement et de dupliquer le panneau (nouveau devis/nouvelle
+        installation) alors que la facturation a déjà eu lieu.
+        """
         for record in self:
+            facturees = record.installation_details_ids.filtered('move_id')
+            if facturees:
+                raise UserError(_(
+                    "Impossible de repasser cette fiche en brouillon : "
+                    "l'installation générée (%(ref)s) est déjà liée à la "
+                    "facture %(facture)s."
+                ) % {
+                    'ref': facturees[0].reference,
+                    'facture': facturees[0].move_id.display_name,
+                })
             record.state = 'draft'
         return True
 
@@ -108,6 +133,18 @@ class InstallationDetails(models.Model):
         for record in self:
             record.state = 'cancel'
         return True
+
+    def action_view_installation_details(self):
+        """Ouvre les installations générées depuis cette fiche (bouton
+        intelligent du formulaire)."""
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _("Installations générées"),
+            'res_model': 'installation.details',
+            'view_mode': 'tree,form',
+            'domain': [('installation_base_id', '=', self.id)],
+        }
 
     def action_open_custom_wizard(self):
         return {
@@ -151,27 +188,36 @@ class InstallationDetails(models.Model):
 
     @api.depends('latitude', 'longitude')
     def _compute_satellite_image(self):
+        api_key = self.env['ir.config_parameter'].sudo().get_param('cuf.google_maps_api_key')
         for rec in self:
-            if rec.latitude and rec.longitude:
+            if not (rec.latitude and rec.longitude):
+                rec.satellite_image = '<div>Pas de coordonnées</div>'
+            elif not api_key:
+                rec.satellite_image = '<div>%s</div>' % _(
+                    "Clé API Google Maps non configurée. Réglages > Panneaux Pub CUF, "
+                    "ou Réglages > Technique > Paramètres système (clé "
+                    "'cuf.google_maps_api_key')."
+                )
+            else:
                 rec.satellite_image = f'''
                         <iframe width="100%" height="400" frameborder="0" style="border:0; border-radius:8px;"
-                            src="https://www.google.com/maps/embed/v1/place?key=AIzaSyDXJk_oKaFr7r-o5T9xCGg3DwgQMFymuKM&q={rec.latitude},{rec.longitude}&maptype=satellite"
+                            src="https://www.google.com/maps/embed/v1/place?key={api_key}&q={rec.latitude},{rec.longitude}&maptype=satellite"
                             allowfullscreen>
                         </iframe>
                     '''
-            else:
-                rec.satellite_image = '<div>Pas de coordonnées</div>'
 
     @api.depends('image_url')
     def _compute_image_preview(self):
         for rec in self:
-            if rec.image_url:
-                rec.image_preview = f"""
-                        <img src="{rec.image_url}"
-                             style="max-width:300px; max-height:300px;"/>
-                    """
-            else:
+            url = (rec.image_url or '').strip()
+            if not url:
                 rec.image_preview = ""
+            elif not url.startswith(('http://', 'https://')):
+                rec.image_preview = '<div>%s</div>' % _("URL d'image invalide")
+            else:
+                rec.image_preview = Markup(
+                    '<img src="%s" style="max-width:300px; max-height:300px;"/>'
+                ) % url
 
     def name_get(self):
         """
@@ -206,38 +252,6 @@ class InstallationDetails(models.Model):
 
         sale_order = self.env['sale.order'].browse(sale_order_id)
 
-        nature_map = {
-            'Bois': 'bois',
-            'Béton': 'beton',
-            'Beton': 'beton',
-            'Métallique': 'metalique',
-            'Métalique': 'metalique',
-            'bois': 'bois',
-            'beton': 'beton',
-            'metalique': 'metalique',
-        }
-
-        support_map = {
-            'Fixe': 'autre',
-            'Mobile': 'autre',
-            'Plaque amovible': 'autre',
-
-            'Poteau': 'poteau',
-            'Façade': 'facade',
-            'Facade': 'facade',
-            'Mur': 'mur',
-            'Totem': 'totem',
-            'Abribus': 'abribus',
-            'Autre': 'autre',
-
-            'poteau': 'poteau',
-            'facade': 'facade',
-            'mur': 'mur',
-            'totem': 'totem',
-            'abribus': 'abribus',
-            'autre': 'autre',
-        }
-
         for rec in self:
             if not rec.secteur:
                 raise UserError("Le champ secteur est obligatoire.")
@@ -262,8 +276,10 @@ class InstallationDetails(models.Model):
             self.env['installation.details'].create({
                 'sale_order_id': sale_order.id,
                 'sale_order_line_id': order_line.id,
+                'installation_base_id': rec.id,
                 'product_id': rec.product_id.id,
                 'fokontany': rec.fokontany,
+                'fokontany_id': rec.fokontany_id.id if rec.fokontany_id else False,
                 'quartier': rec.quartier,
                 'secteur': rec.secteur,
                 'proximite': rec.proximite,
@@ -271,9 +287,9 @@ class InstallationDetails(models.Model):
                 'longitude': rec.longitude,
                 'date_installation': rec.date_installation or fields.Date.today(),
 
-                # ✅ correction mapping sécurisé
-                'nature': nature_map.get((rec.nature or '').strip(), 'metalique'),
-                'support': support_map.get((rec.support or '').strip(), 'autre'),
+                # mapping mutualisé avec sale_wizard_base.py (cuf/utils/mapping.py)
+                'nature': normalize_nature(rec.nature),
+                'support': normalize_support(rec.support),
 
                 'line_ids': [(0, 0, {
                     'longueur': rec.longueur,

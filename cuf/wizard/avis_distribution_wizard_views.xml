@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_avis_distribution_wizard_form" model="ir.ui.view">
+        <field name="name">avis.distribution.wizard.form</field>
+        <field name="model">avis.distribution.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Générer une tournée de distribution">
+                <group>
+                    <field name="agent_id"/>
+                    <field name="date_tournee"/>
+                </group>
+                <notebook>
+                    <page string="Sélection manuelle des factures">
+                        <p class="text-muted">
+                            Sélectionnez directement les factures à inclure — l'avis de
+                            paiement est généré automatiquement pour celles qui ne
+                            l'ont pas encore. Si cette liste est renseignée, les
+                            filtres de l'onglet "Détection automatique" sont ignorés.
+                        </p>
+                        <field name="move_ids">
+                            <tree>
+                                <field name="name"/>
+                                <field name="partner_id"/>
+                                <field name="installation_id"/>
+                                <field name="amount_total"/>
+                                <field name="avis_paiement_genere" readonly="1"/>
+                            </tree>
+                        </field>
+                    </page>
+                    <page string="Détection automatique (si sélection vide)">
+                        <group>
+                            <field name="secteur"/>
+                            <field name="fokontany_id"/>
+                        </group>
+                    </page>
+                </notebook>
+                <footer>
+                    <button name="action_generer_tournee"
+                            type="object"
+                            string="Générer la tournée"
+                            class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_avis_distribution_wizard" model="ir.actions.act_window">
+        <field name="name">Générer une tournée de distribution</field>
+        <field name="res_model">avis.distribution.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_avis_distribution_wizard_form"/>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_avis_distribution_wizard"
+              name="Générer une tournée"
+              parent="menu_installation_root"
+              action="action_avis_distribution_wizard"
+              sequence="20"/>
+</odoo>

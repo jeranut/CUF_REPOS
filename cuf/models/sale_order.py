@@ -53,6 +53,10 @@ class SaleOrder(models.Model):
                     if line.sale_line_ids and line.sale_line_ids.order_id.id == order.id:
                         # Lier toutes les installations à cette facture
                         installations.write({'move_id': move.id})
+                        # installation_id dépend de invoice_line_ids, qui ne change
+                        # plus à ce stade : on force le recompute pour ne pas
+                        # attendre un trigger externe.
+                        move._compute_installation_id()
                         break  # Sortir de la boucle une fois la facture trouvée
 
         return moves

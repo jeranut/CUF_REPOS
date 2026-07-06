@@ -8,4 +8,13 @@
         <field name="padding">5</field>
         <field name="company_id" eval="False"/>
     </record>
+
+    <!-- Séquence pour les tournées de distribution d'avis de paiement -->
+    <record id="seq_avis_distribution_tournee" model="ir.sequence">
+        <field name="name">Référence Tournée de distribution</field>
+        <field name="code">avis.distribution.tournee</field>
+        <field name="prefix">TOUR/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
 </odoo>

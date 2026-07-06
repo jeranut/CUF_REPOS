@@ -7,3 +7,10 @@ access_installation_detail_line_user,installation.detail.line.user.access,model_
 access_installation_detail_line_manager,installation.detail.line.manager.access,model_installation_detail_line,base.group_system,1,1,1,1
 access_sale_base_wizard_user,sale.base.wizard.user.access,model_sale_base_wizard,base.group_user,1,1,1,0
 access_sale_base_wizard_manager,sale.base.wizard.manager.access,model_sale_base_wizard,base.group_system,1,1,1,1
+access_cuf_fokontany_user,cuf.fokontany.user.access,model_cuf_fokontany,base.group_user,1,0,0,0
+access_cuf_fokontany_manager,cuf.fokontany.manager.access,model_cuf_fokontany,base.group_system,1,1,1,1
+access_avis_distribution_tournee_user,avis.distribution.tournee.user.access,model_avis_distribution_tournee,base.group_user,1,1,1,0
+access_avis_distribution_tournee_manager,avis.distribution.tournee.manager.access,model_avis_distribution_tournee,base.group_system,1,1,1,1
+access_avis_distribution_ligne_user,avis.distribution.ligne.user.access,model_avis_distribution_ligne,base.group_user,1,1,1,0
+access_avis_distribution_ligne_manager,avis.distribution.ligne.manager.access,model_avis_distribution_ligne,base.group_system,1,1,1,1
+access_avis_distribution_wizard_user,avis.distribution.wizard.user.access,model_avis_distribution_wizard,base.group_user,1,1,1,0

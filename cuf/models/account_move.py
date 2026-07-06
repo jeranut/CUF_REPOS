@@ -17,6 +17,22 @@ class AccountMove(models.Model):
     )
     numero_quittance = fields.Char(string="Numéro de quittance")
     date_quittance = fields.Date(string="Date de quittance")
+    distribution_line_id = fields.Many2one(
+        'avis.distribution.ligne',
+        string="Ligne de distribution",
+        readonly=True,
+        copy=False,
+    )
+    avis_paiement_genere = fields.Boolean(
+        string="Avis de paiement généré",
+        readonly=True,
+        copy=False,
+    )
+    date_avis_paiement = fields.Datetime(
+        string="Date de génération de l'avis",
+        readonly=True,
+        copy=False,
+    )
 
     # -----------------------------
     # Compute installation liée
@@ -97,7 +113,13 @@ class AccountMove(models.Model):
         installations = self.get_installation_details()
 
         total_surface = sum(install.total_surface for install in installations)
-        tarif_unitaire = self.amount_total_signed / total_surface if total_surface > 0 else 0
+        # Le prix HT réellement contracté par panneau (sale_order_line_id.price_subtotal)
+        # plutôt que amount_total_signed / total_surface : ce dernier inclut les taxes
+        # et toute ligne de facture qui ne correspond pas à un panneau (frais, autres
+        # produits...), ce qui fausse le tarif affiché dès que la facture n'est pas
+        # composée uniquement de panneaux hors taxe.
+        subtotal_panneaux = sum(install.sale_order_line_id.price_subtotal for install in installations)
+        tarif_unitaire = subtotal_panneaux / total_surface if total_surface > 0 else 0
 
         def montant_en_lettres(nombre):
             if nombre == 0:
@@ -167,11 +189,42 @@ class AccountMove(models.Model):
     # -----------------------------
     # Génération avis de paiement
     # -----------------------------
-    def action_generate_avis_paiement(self):
-        installations = self.get_installation_details()
-        if not installations:
-            raise UserError(_("Aucun détail d'installation trouvé pour cette facture."))
-        if self.state != 'posted':
-            raise UserError(_("La facture doit être validée avant de générer l'avis de paiement."))
+    def _mark_avis_paiement_genere(self):
+        """Marque avis_paiement_genere/date_avis_paiement sur les factures qui
+        ne l'ont pas encore, sans produire le PDF — utilisé en masse par le
+        wizard de tournée pour éviter de cliquer facture par facture sur
+        « AVIS DE PAYMENT »."""
+        for move in self:
+            if move.avis_paiement_genere:
+                continue
+            if not move.get_installation_details():
+                raise UserError(_(
+                    "Aucun détail d'installation trouvé pour la facture %s."
+                ) % move.display_name)
+            if move.state != 'posted':
+                raise UserError(_(
+                    "La facture %s doit être validée avant de générer l'avis de paiement."
+                ) % move.display_name)
 
+        self.filtered(lambda m: not m.avis_paiement_genere).write({
+            'avis_paiement_genere': True,
+            'date_avis_paiement': fields.Datetime.now(),
+        })
+
+    def action_generate_avis_paiement(self):
+        self.ensure_one()
+        self._mark_avis_paiement_genere()
         return self.env.ref('cuf.action_report_avis_paiement').report_action(self)
+
+    # -----------------------------
+    # Reset en brouillon : une facture réinitialisée n'est plus éligible à
+    # une tournée de distribution tant qu'un nouvel avis n'a pas été
+    # régénéré sur la facture reposée.
+    # -----------------------------
+    def button_draft(self):
+        res = super().button_draft()
+        self.write({
+            'avis_paiement_genere': False,
+            'date_avis_paiement': False,
+        })
+        return res

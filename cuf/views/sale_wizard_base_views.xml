@@ -69,7 +69,8 @@
                         </div>
                         <group>
                             <group>
-                                <field name="fokontany" string="Fokontany"/>
+                                <field name="fokontany_id" string="Fokontany"/>
+                                <field name="fokontany" string="Fokontany (ancien)" readonly="1"/>
                                 <field name="quartier" string="Quartier"/>
                             </group>
                             <group>
