@@ -39,9 +39,11 @@ Pour une **invitation** :
 - Deux champs supplémentaires, visibles uniquement pour ce type
   (`invisible="event_type != 'invitation'"`), modifiables uniquement par un
   manager :
-  - `invited_partner_ids` (Many2many `res.partner`, libellé **"Représenté
-    par"** — nom technique du champ conservé pour ne rien casser côté ORM/
-    sécurité, seul le libellé affiché a changé) ;
+  - `represented_employee_ids` (Many2many `hr.employee`, libellé **"Représenté
+    par"** — pointe vers les employés de la commune, pas des contacts
+    génériques ; recherche/autocomplete affichant nom + fonction via
+    `hr.employee#name_search` avec le contexte
+    `show_job_title_in_name_search`) ;
   - `manager_notes` (Text, "Observations / consignes spécifiques").
   La restriction manager-only est appliquée à **deux niveaux** : `readonly`
   côté vue (via un champ calculé `is_manager`) pour l'ergonomie, et un
@@ -126,7 +128,7 @@ Pour une **invitation** :
   "Refusé" partagée). Rien n'est recopié en dur côté JS.
 - Sur la carte, l'icône "personnes" affiche le nom du visiteur pour un
   rendez-vous, ou "X personne(s)" / "Non représenté" pour une invitation
-  (`rawRecord.invited_partner_ids.length`) — vocabulaire harmonisé avec le
+  (`rawRecord.represented_employee_ids.length`) — vocabulaire harmonisé avec le
   libellé "Représenté par" (l'ancien texte "invité(s)" a été retiré partout).
 - **Légende des couleurs** affichée juste sous la barre d'outils du
   calendrier (boutons Semaine/Mois/Aujourd'hui), uniquement sur la vue
@@ -288,7 +290,7 @@ vidéo, récurrence ou `categ_ids` à masquer/afficher : ils n'existent pas sur
 - **Invitation refusée : notifier les personnes représentées ?** Pour
   l'instant, seul `partner_id` (le "visiteur" d'un rendez-vous classique)
   reçoit un email de refus/reprogrammation — ce champ n'a pas de sens pour
-  une invitation. Faut-il notifier les personnes de `invited_partner_ids`
+  une invitation. Faut-il notifier les personnes de `represented_employee_ids`
   ("Représenté par") par email/activité une fois l'invitation acceptée ou
   refusée ? Rien n'est fait dans ce sens actuellement.
 - **Motif de refus pour une invitation** : le même wizard que pour un
@@ -302,10 +304,11 @@ vidéo, récurrence ou `categ_ids` à masquer/afficher : ils n'existent pas sur
   `MultiRecordSelector` affiche bien les **noms complets** en tags (il
   résout les display names lui-même). À harmoniser si le nombre sur la carte
   doit lui aussi devenir une liste de noms.
-- **Nom technique du champ non renommé** : `invited_partner_ids` a gardé son
-  nom technique en base (seul le libellé affiché "Représenté par" a changé),
-  pour ne rien casser côté ORM/sécurité/tests. Dites-le-moi si un renommage
-  complet (colonne DB incluse) est souhaité malgré le coût de migration.
+- **Affichage de la fonction sur le tag sélectionné** : actuellement, la
+  fonction (`job_title`) n'apparaît que dans la liste déroulante de
+  recherche ; une fois l'employé sélectionné, le tag n'affiche que son nom
+  (`display_name`). Dites-le-moi si vous voulez aussi la fonction sur le tag
+  lui-même.
 - **Labels en gras dans la popover** : Odoo 17 applique déjà nativement
   `fw-bold` (Bootstrap, font-weight 700) aux libellés de champs dans le corps
   de la popover — ce n'est pas quelque chose que ce module contrôle. J'ai

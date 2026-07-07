@@ -33,6 +33,22 @@ class AppointmentProposeWizard(models.TransientModel):
             raise UserError(
                 _("Impossible de proposer une date/heure déjà passée.")
             )
+        conflicts = self.appointment_id._check_overlap(
+            self.appointment_id.manager_id.id,
+            self.proposed_date_start,
+            self.proposed_date_end,
+            exclude_id=self.appointment_id.id,
+        )
+        if conflicts:
+            raise UserError(
+                self.appointment_id._format_overlap_error(
+                    conflicts,
+                    self.appointment_id.manager_id.id,
+                    self.proposed_date_start,
+                    self.proposed_date_end,
+                    exclude_id=self.appointment_id.id,
+                )
+            )
         self.appointment_id.write(
             {
                 "state": "rescheduled",

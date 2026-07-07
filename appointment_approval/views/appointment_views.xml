@@ -83,8 +83,11 @@
                         </page>
                         <page string="Invitation" invisible="event_type != 'invitation'">
                             <group>
-                                <field name="invited_partner_ids" widget="many2many_tags"
-                                       readonly="not is_manager"/>
+                                <field name="represented_employee_ids" widget="many2many_tags"
+                                       readonly="not is_manager"
+                                       placeholder="Rechercher un employé par nom ou fonction..."
+                                       context="{'show_job_title_in_name_search': 1}"
+                                       options="{'no_create': True}"/>
                                 <field name="manager_notes" readonly="not is_manager"/>
                             </group>
                         </page>
@@ -108,6 +111,9 @@
                   decoration-warning="state in ('pending','rescheduled')"
                   decoration-success="state == 'confirmed'">
                 <field name="name"/>
+                <field name="event_type" widget="badge"
+                       decoration-info="event_type == 'appointment'"
+                       decoration-warning="event_type == 'invitation'"/>
                 <field name="partner_id"/>
                 <field name="secretary_id"/>
                 <field name="manager_id"/>
@@ -165,7 +171,7 @@
                      affiché à la place via un bloc dédié éditable, voir
                      appointment_calendar_common_popover.xml. Reste récupéré
                      dans rawRecord pour les icônes des cartes. -->
-                <field name="invited_partner_ids" invisible="1"/>
+                <field name="represented_employee_ids" invisible="1"/>
                 <field name="manager_id"/>
                 <field name="secretary_id"/>
                 <field name="state"/>
@@ -199,6 +205,15 @@
                     <filter string="Statut" name="groupby_state" context="{'group_by':'state'}"/>
                     <filter string="Manager" name="groupby_manager" context="{'group_by':'manager_id'}"/>
                 </group>
+                <!-- Panneau de filtres à gauche, complémentaire aux filtres/
+                     regroupements ci-dessus (pas un remplacement) : deux
+                     sections indépendantes, l'une cumulable (statut), l'autre
+                     exclusive (type d'événement, catégories mutuellement
+                     exclusives). -->
+                <searchpanel>
+                    <field name="event_type" select="one" icon="fa-calendar" string="Type d'événement"/>
+                    <field name="state" select="multi" icon="fa-flag" string="Statut"/>
+                </searchpanel>
             </search>
         </field>
     </record>

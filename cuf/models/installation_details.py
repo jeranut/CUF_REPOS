@@ -73,6 +73,15 @@ class InstallationDetails(models.Model):
 
     # Champ pour relier à la facture
     move_id = fields.Many2one('account.move', string='Facture liée', readonly=True)
+    move_name = fields.Char(related='move_id.name', string='N° Facture', store=True, readonly=True)
+    currency_id = fields.Many2one(related='move_id.currency_id', store=True, readonly=True)
+    amount_total_signed = fields.Monetary(
+        related='move_id.amount_total_signed',
+        string='Montant facture (signé)',
+        currency_field='currency_id',
+        store=True,
+        readonly=True,
+    )
 
     # Localisation
     fokontany = fields.Char(string='Fokontany (ancien, texte libre)', required=True)
@@ -110,7 +119,12 @@ class InstallationDetails(models.Model):
     prop = fields.Text(string='prop')
 
     # State workflow
-    state = fields.Selection([('draft','Brouillon'),('regularise','Regularisé'),('cancelled','Annulé')], default='draft', required=True)
+    state = fields.Selection([
+        ('draft', 'Brouillon'),
+        ('facture', 'Facturé'),
+        ('regularise', 'Regularisé'),
+        ('cancelled', 'Annulé'),
+    ], default='draft', required=True)
 
     _sql_constraints = [('hauteur_positive','CHECK(hauteur_sol >= 0)','La hauteur ne peut pas être négative')]
 
@@ -129,8 +143,10 @@ class InstallationDetails(models.Model):
                 raise ValidationError(_("La longitude doit être entre -180 et 180 degrés"))
 
     def action_regularise(self):
-        """Passe les installations de 'draft' à 'regularise'"""
-        to_regularise = self.filtered(lambda r: r.state == 'draft')
+        """Passe les installations de 'facture' (cas normal) ou 'draft'
+        (rétrocompatibilité si un paiement intervient avant la liaison
+        move_id) à 'regularise'."""
+        to_regularise = self.filtered(lambda r: r.state in ('draft', 'facture'))
         if to_regularise:
             to_regularise.write({'state': 'regularise'})
         return True

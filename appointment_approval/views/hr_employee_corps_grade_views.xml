@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ===================== CORPS ===================== -->
+    <record id="view_hr_employee_corps_list" model="ir.ui.view">
+        <field name="name">hr.employee.corps.list</field>
+        <field name="model">hr.employee.corps</field>
+        <field name="arch" type="xml">
+            <tree string="Corps" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hr_employee_corps_form" model="ir.ui.view">
+        <field name="name">hr.employee.corps.form</field>
+        <field name="model">hr.employee.corps</field>
+        <field name="arch" type="xml">
+            <form string="Corps">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="sequence"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hr_employee_corps" model="ir.actions.act_window">
+        <field name="name">Corps</field>
+        <field name="res_model">hr.employee.corps</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- ===================== GRADE ===================== -->
+    <record id="view_hr_employee_grade_list" model="ir.ui.view">
+        <field name="name">hr.employee.grade.list</field>
+        <field name="model">hr.employee.grade</field>
+        <field name="arch" type="xml">
+            <tree string="Grade" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_hr_employee_grade_form" model="ir.ui.view">
+        <field name="name">hr.employee.grade.form</field>
+        <field name="model">hr.employee.grade</field>
+        <field name="arch" type="xml">
+            <form string="Grade">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="sequence"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hr_employee_grade" model="ir.actions.act_window">
+        <field name="name">Grade</field>
+        <field name="res_model">hr.employee.grade</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- ===================== MENUS ===================== -->
+    <!-- Rattachés à la configuration native de hr.employee (menu "Employee"
+         sous Employés > Configuration), aux côtés de Département, Horaires,
+         etc. -->
+    <menuitem id="menu_hr_employee_corps" name="Corps"
+              parent="hr.menu_config_employee"
+              action="action_hr_employee_corps" sequence="20"
+              groups="appointment_approval.group_appointment_manager"/>
+
+    <menuitem id="menu_hr_employee_grade" name="Grade"
+              parent="hr.menu_config_employee"
+              action="action_hr_employee_grade" sequence="21"
+              groups="appointment_approval.group_appointment_manager"/>
+
+</odoo>

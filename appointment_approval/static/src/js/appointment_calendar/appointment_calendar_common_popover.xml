@@ -12,17 +12,37 @@
              en lecture seule de la popover) pour le manager, un simple
              résumé en lecture seule sinon — mêmes règles d'accès que partout
              ailleurs dans le module (contrôle réel côté serveur dans
-             _check_manager_only_fields, ce bloc n'est qu'ergonomique). -->
+             _check_manager_only_fields, ce bloc n'est qu'ergonomique).
+             context: voir hr.employee#name_search, ajoute la fonction au
+             libellé des suggestions (le tag une fois sélectionné reste au
+             seul nom, résolu séparément via display_name).
+             t-ref/t-on-pointerdown : CalendarCommonPopover.setup() installe
+             un listener global `pointerdown` avec preventDefault en phase de
+             capture sur `window` (evite que l'ouverture de la popover ne
+             perturbe le calendrier sous-jacent) ; effet de bord, ça empêche
+             aussi le focus natif du navigateur sur nos champs texte, qui
+             paraissent alors "verrouillés" (curseur visible mais aucune
+             frappe prise en compte). preventDefault() n'empêche pas nos
+             propres handlers de s'exécuter, donc on redonne le focus
+             manuellement au clic — sur `pointerdown` et pas `mousedown` :
+             preventDefault() sur pointerdown supprime aussi l'événement
+             mousedown de compatibilité qui suivrait normalement, un handler
+             mousedown ne se déclencherait donc jamais ici. -->
         <xpath expr="//ul[hasclass('o_cw_popover_fields_secondary')]" position="after">
             <div t-if="props.record.rawRecord.event_type == 'invitation'"
                  class="o_appointment_invited_partners px-3 pb-2 d-flex align-items-center gap-2">
                 <span class="fw-bold">Représenté par</span>
-                <MultiRecordSelector t-if="canEditInvitedPartners"
-                                     resModel="'res.partner'"
-                                     resIds="props.record.rawRecord.invited_partner_ids"
-                                     update.bind="onInvitedPartnersUpdate"
-                                     fieldString="'Représenté par'"/>
-                <span t-else="" t-esc="invitedPartnersSummary"/>
+                <div t-if="canEditRepresentedEmployees" class="flex-grow-1"
+                     t-ref="representedEmployeesWrapper"
+                     t-on-pointerdown="onRepresentedEmployeesPointerDown">
+                    <MultiRecordSelector resModel="'hr.employee'"
+                                         resIds="props.record.rawRecord.represented_employee_ids"
+                                         update.bind="onRepresentedEmployeesUpdate"
+                                         context="{'show_job_title_in_name_search': 1}"
+                                         placeholder="'Rechercher un employé par nom ou fonction...'"
+                                         fieldString="'Représenté par'"/>
+                </div>
+                <span t-else="" t-esc="representedEmployeesSummary"/>
             </div>
         </xpath>
     </t>

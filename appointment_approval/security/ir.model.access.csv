@@ -3,3 +3,9 @@ access_appointment_appointment_secretary,appointment.appointment.secretary,model
 access_appointment_appointment_manager,appointment.appointment.manager,model_appointment_appointment,group_appointment_manager,1,1,1,1
 access_appointment_refuse_wizard,appointment.refuse.wizard,model_appointment_refuse_wizard,group_appointment_manager,1,1,1,1
 access_appointment_propose_wizard,appointment.propose.wizard,model_appointment_propose_wizard,group_appointment_manager,1,1,1,1
+access_hr_employee_corps_user,hr.employee.corps.user,model_hr_employee_corps,hr.group_hr_user,1,0,0,0
+access_hr_employee_corps_manager,hr.employee.corps.manager,model_hr_employee_corps,group_appointment_manager,1,1,1,1
+access_hr_employee_grade_user,hr.employee.grade.user,model_hr_employee_grade,hr.group_hr_user,1,0,0,0
+access_hr_employee_grade_manager,hr.employee.grade.manager,model_hr_employee_grade,group_appointment_manager,1,1,1,1
+access_hr_employee_import_wizard,hr.employee.import.wizard,model_hr_employee_import_wizard,group_appointment_manager,1,1,1,1
+access_hr_employee_import_wizard_line,hr.employee.import.wizard.line,model_hr_employee_import_wizard_line,group_appointment_manager,1,1,1,1

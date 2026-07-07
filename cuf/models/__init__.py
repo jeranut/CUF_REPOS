@@ -10,3 +10,4 @@ from . import installation_base
 from . import sale_wizard_base
 from . import res_config_settings
 from . import avis_distribution
+from . import res_partner

@@ -1,0 +1,23 @@
+// Le bloc "Représenté par" (voir appointment_calendar_common_popover.xml)
+// changeait de largeur à chaque frappe dans le champ de recherche : le
+// nombre/longueur des suggestions de l'autocomplete (MultiRecordSelector)
+// fait varier la taille naturelle de son contenu, ce qui fait recalculer et
+// déplacer toute la popover (positionnement dynamique côté web natif, non
+// modifiable ici). On fige donc une largeur stable pour ce bloc, indépendante
+// du contenu affiché.
+.o_appointment_invited_partners {
+    max-width: 340px;
+
+    .o-autocomplete {
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    .o-autocomplete--input {
+        width: 100%;
+    }
+
+    .o-autocomplete--dropdown-menu {
+        max-width: 320px;
+    }
+}

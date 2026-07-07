@@ -1,6 +1,6 @@
 {
     'name': 'PANNEAUX PUB CUF',
-    'version': '17.0.1.0.1',
+    'version': '17.0.1.2.0',
     'category': 'Sales',
     'summary': 'Wizard pour les commandes de vente',
     'description': """
@@ -20,6 +20,7 @@
         'views/account_move_views.xml',
         'views/res_config_settings_views.xml',
         'views/avis_distribution_views.xml',
+        'views/res_partner_views.xml',
         'wizard/avis_distribution_wizard_views.xml',
 
     ],

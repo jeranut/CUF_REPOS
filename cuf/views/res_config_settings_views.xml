@@ -15,6 +15,20 @@
                             <field name="cuf_google_maps_api_key" />
                         </setting>
                     </block>
+                    <block title="Rapports">
+                        <setting
+                            string="Image d'en-tête des avis"
+                            help="Affichée en haut des avis de paiement. L'image du module est utilisée par défaut."
+                        >
+                            <field name="cuf_report_header_image" widget="image" class="oe_avatar" />
+                        </setting>
+                        <setting
+                            string="Arrêté tarifaire"
+                            help="Référence annuelle affichée dans le texte des avis de paiement."
+                        >
+                            <field name="cuf_arrete_tarifaire" placeholder="N° 99-CUF/CAB.2025 du 25 Août 2025" />
+                        </setting>
+                    </block>
                 </app>
             </xpath>
         </field>

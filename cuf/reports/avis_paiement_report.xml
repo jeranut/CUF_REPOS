@@ -1,6 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
+    <template id="external_layout_avis_paiement">
+        <div class="header"></div>
+        <div class="article" t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id" t-att-data-oe-lang="o and o.env.context.get('lang')">
+            <t t-out="0"/>
+        </div>
+        <div class="footer">
+            <div style="font-size:12px; line-height:1.18; color:#000;">
+                <strong>NB :</strong> La quittance justifiant le paiement des droits doit être
+                présentée au Service des Équipements et du Tourisme de la Commune Urbaine de
+                Fianarantsoa dans un délai de trois (03) jours.<br/>
+                Tsy maintsy aseho ao anatin'ny 03 andro ny tapakila nandoavam-bola.
+            </div>
+            <div class="text-center" style="font-size:11px; margin-top:6px;">
+                Page <span class="page"/> / <span class="topage"/>
+            </div>
+        </div>
+    </template>
+
+    <record id="paperformat_avis_paiement" model="report.paperformat">
+        <field name="name">Avis de paiement CUF</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">2</field>
+        <field name="margin_bottom">24</field>
+        <field name="margin_left">20</field>
+        <field name="margin_right">20</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
     <!-- ACTION DU RAPPORT -->
     <record id="action_report_avis_paiement" model="ir.actions.report">
         <field name="name">Avis de Paiement</field>
@@ -10,13 +42,14 @@
         <field name="print_report_name">'Avis de Paiement - %s' % (object.name or '')</field>
         <field name="binding_model_id" ref="account.model_account_move"/>
         <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="paperformat_avis_paiement"/>
     </record>
 
     <!-- TEMPLATE -->
     <template id="report_avis_paiement">
         <t t-call="web.html_container">
-            <t t-call="web.basic_layout">
-                <t t-foreach="docs" t-as="o">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="cuf.external_layout_avis_paiement">
 
                     <t t-set="data" t-value="o.get_avis_paiement_data()"/>
                     <t t-set="installations" t-value="data['installations']"/>
@@ -24,14 +57,16 @@
                     <t t-set="tarif_unitaire" t-value="data['tarif_unitaire']"/>
                     <t t-set="montant_lettres" t-value="data['montant_lettres']"/>
                     <t t-set="company" t-value="o.company_id or env.company"/>
+                    <t t-set="report_header_image" t-value="env['ir.config_parameter'].sudo().get_param('cuf.report_header_image')"/>
+                    <t t-set="arrete_tarifaire" t-value="env['ir.config_parameter'].sudo().get_param('cuf.arrete_tarifaire') or 'N° 99-CUF/CAB.2025 du 25 Août 2025'"/>
 
                     <style>
                         @page {
                         size: A4;
-                        margin: 2cm;
+                        margin: 0;
                         }
 
-                        .page {
+                        .avis-page {
                         font-family: Arial, sans-serif;
                         font-size: 12px;
                         color: #000;
@@ -47,6 +82,17 @@
                         .header-table td {
                         vertical-align: top;
                         padding: 8px;
+                        }
+
+                        .report-top-image {
+                        text-align: center;
+                        margin-bottom: 10px;
+                        }
+
+                        .report-top-image img {
+                        max-width: 330px;
+                        max-height: 95px;
+                        object-fit: contain;
                         }
 
                         .header-right {
@@ -99,6 +145,7 @@
                         font-weight: bold;
                         margin-left: 30px;
                         margin-top: 20px;
+                        page-break-inside: avoid;
                         }
 
                         .signature {
@@ -106,13 +153,18 @@
                         margin-top: 40px;
                         }
 
-                        .footer {
-                        font-size: 10px;
-                        margin-top: 30px;
-                        }
                     </style>
 
-                    <div class="page">
+                    <div class="avis-page">
+
+                        <div class="report-top-image">
+                            <t t-if="report_header_image">
+                                <img t-att-src="'data:image/png;base64,' + report_header_image"/>
+                            </t>
+                            <t t-else="">
+                                <img src="/cuf/static/src/img/head.png"/>
+                            </t>
+                        </div>
 
                         <!-- ================= HEADER ================= -->
                         <table class="header-table">
@@ -164,9 +216,12 @@
                                 N° _______- CUF/2ADJ/DIEM/SET/P.Pub-26
                             </strong>
                         </div>
-                        <br/><br/>
                         <div class="justified">
-                            En application de l'Arrêté N° 99-CUF/CAB.2025 du 25 Août 2025,
+                            Réf. Facture : <t t-esc="o.name"/>
+                        </div>
+                        <br/>
+                        <div class="justified">
+                            En application de l'Arrêté <t t-esc="arrete_tarifaire"/>,
                             fixant les tarifs de la taxe sur la publicité au sein du territoire
                             de la Commune Urbaine de Fianarantsoa.
                             <br/>
@@ -225,15 +280,6 @@
                             (Ariary
                             <t t-esc="'{:,.0f}'.format(o.amount_total).replace(',', ' ')"/>
                             )
-                        </div>
-
-                        <!-- ================= FOOTER ================= -->
-                        <div class="footer">
-                            ______________________________________________________________________________
-                            <strong>NB :</strong> La quittance justifiant le paiement des droits doit être
-                            présentée au Service des Équipements et du Tourisme de la Commune Urbaine de
-                            Fianarantsoa dans un délai de trois (03) jours.<br/>
-                            Tsy maintsy aseho ao anatin'ny 03 andro ny tapakila nandoavam-bola.
                         </div>
 
                     </div>

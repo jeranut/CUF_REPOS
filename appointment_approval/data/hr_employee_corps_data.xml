@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <record id="corps_operateur" model="hr.employee.corps">
+        <field name="name">Opérateur</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="corps_sous_operateur" model="hr.employee.corps">
+        <field name="name">Sous-Opérateur</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="corps_encadreur" model="hr.employee.corps">
+        <field name="name">Encadreur</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="corps_realisateur" model="hr.employee.corps">
+        <field name="name">Réalisateur</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="corps_realisateur_adjoint" model="hr.employee.corps">
+        <field name="name">Réalisateur Adjoint</field>
+        <field name="sequence">50</field>
+    </record>
+    <record id="corps_concepteur" model="hr.employee.corps">
+        <field name="name">Concepteur</field>
+        <field name="sequence">60</field>
+    </record>
+    <record id="corps_planificateur_principal" model="hr.employee.corps">
+        <field name="name">Planificateur Principal</field>
+        <field name="sequence">70</field>
+    </record>
+    <record id="corps_attache_de_plan" model="hr.employee.corps">
+        <field name="name">Attaché de Plan</field>
+        <field name="sequence">80</field>
+    </record>
+    <record id="corps_technicien_superieur" model="hr.employee.corps">
+        <field name="name">Technicien Supérieur</field>
+        <field name="sequence">90</field>
+    </record>
+
+</odoo>

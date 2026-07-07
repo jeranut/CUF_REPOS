@@ -17,7 +17,13 @@
                 <field name="product_id"/>
                 <field name="total_surface"/>
                 <field name="date_installation"/>
-                <field name="state"/>
+                <field name="move_name" string="N° Facture"/>
+                <field name="amount_total_signed" string="Montant facture"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'facture'"
+                       decoration-success="state == 'regularise'"
+                       decoration-danger="state == 'cancelled'"/>
             </tree>
         </field>
     </record>
@@ -257,6 +263,7 @@
                 <separator/>
 
                 <filter string="Brouillon" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Facturé" name="facture" domain="[('state', '=', 'facture')]"/>
                 <filter string="Régularisé" name="regularise" domain="[('state', '=', 'regularise')]"/>
                 <filter string="Annulé" name="cancelled" domain="[('state', '=', 'cancelled')]"/>
 
@@ -297,8 +304,8 @@
                <header>
     <field name="state"
            widget="statusbar"
-           statusbar_visible="draft,regularise,cancelled"
-           statusbar_colors="draft:blue,regularise:green,cancelled:red"/>
+           statusbar_visible="draft,facture,regularise,cancelled"
+           statusbar_colors="draft:blue,facture:orange,regularise:green,cancelled:red"/>
 
     <button name="action_cancel"
             type="object"
@@ -315,6 +322,7 @@
 
                 <sheet>
                     <field name="move_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_view_invoice"
                                 type="object"
@@ -339,6 +347,8 @@
                             <field name="partner_id"/>
                             <field name="date_installation"/>
                             <field name="numero_permis"/>
+                            <field name="move_name" string="N° Facture"/>
+                            <field name="amount_total_signed" string="Montant facture"/>
                         </group>
 
                         <group string="Surface totale">

@@ -1,3 +1,5 @@
+import base64
+
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError
 
@@ -33,6 +35,23 @@ class AccountMove(models.Model):
         readonly=True,
         copy=False,
     )
+    avis_imprime = fields.Boolean(
+        string="Avis imprimé",
+        default=False,
+        copy=False,
+        readonly=True,
+        help="Coché automatiquement lorsque l'avis de paiement a été généré et déposé dans le chatter.",
+    )
+    avis_imprime_label = fields.Selection(
+        [('oui', 'Imprimée'), ('non', 'Non imprimée')],
+        string="Statut impression",
+        compute='_compute_avis_imprime_label',
+    )
+
+    @api.depends('avis_imprime')
+    def _compute_avis_imprime_label(self):
+        for move in self:
+            move.avis_imprime_label = 'oui' if move.avis_imprime else 'non'
 
     # -----------------------------
     # Compute installation liée
@@ -144,8 +163,8 @@ class AccountMove(models.Model):
                     return dizaines[1] + ("-" + unites[n - 10] if n > 10 else "")
                 elif n < 100:
                     diz, unit = divmod(n, 10)
-                    if diz == 7: return "soixante-" + unites[unit + 10] if unit > 0 else "soixante-dix"
-                    if diz == 9: return "quatre-vingt-" + unites[unit + 10] if unit > 0 else "quatre-vingt-dix"
+                    if diz == 7: return "soixante-dix-" + unites[unit] if unit > 0 else "soixante-dix"
+                    if diz == 9: return "quatre-vingt-dix-" + unites[unit] if unit > 0 else "quatre-vingt-dix"
                     if unit == 0: return dizaines[diz]
                     if unit == 1 and diz != 8: return dizaines[diz] + " et un"
                     if diz == 8: return dizaines[diz] + "-vingts" if unit == 0 else dizaines[diz] + "-" + unites[unit]
@@ -214,7 +233,73 @@ class AccountMove(models.Model):
     def action_generate_avis_paiement(self):
         self.ensure_one()
         self._mark_avis_paiement_genere()
-        return self.env.ref('cuf.action_report_avis_paiement').report_action(self)
+
+        try:
+            pdf_content, _report_type = self.env['ir.actions.report']._render_qweb_pdf(
+                'cuf.action_report_avis_paiement', self.ids
+            )
+        except Exception:
+            raise UserError(_(
+                "Une erreur est survenue lors de la génération du PDF de l'avis de paiement."
+            ))
+
+        filename = f"Avis_Paiement_{self.name.replace('/', '_')}.pdf"
+        attachment = self.env['ir.attachment'].create({
+            'name': filename,
+            'type': 'binary',
+            'datas': base64.b64encode(pdf_content),
+            'res_model': 'account.move',
+            'res_id': self.id,
+            'mimetype': 'application/pdf',
+        })
+
+        self.message_post(
+            body=_("📄 Avis de paiement généré. Vous pouvez l'imprimer quand vous le souhaitez depuis cette pièce jointe."),
+            attachment_ids=[attachment.id],
+        )
+
+    # -----------------------------
+    # Génération avis de paiement en masse (sélection liste)
+    # -----------------------------
+    def action_generate_avis_paiement_masse(self):
+        ignorees_non_postees = self.filtered(lambda m: m.state != 'posted')
+        candidates = self - ignorees_non_postees
+        ignorees_sans_installation = candidates.filtered(lambda m: not m.get_installation_details())
+        valides = candidates - ignorees_sans_installation
+
+        succes = self.env['account.move']
+        erreurs = []
+        for rec in valides:
+            try:
+                rec.action_generate_avis_paiement()
+            except Exception as e:
+                erreurs.append((rec, str(e)))
+            else:
+                succes |= rec
+
+        if succes:
+            succes.write({'avis_imprime': True})
+
+        messages = [_("%s facture(s) traitée(s) avec succès.") % len(succes)]
+        if ignorees_non_postees:
+            messages.append(_("Ignorées (non validées) : %s") % ", ".join(ignorees_non_postees.mapped('display_name')))
+        if ignorees_sans_installation:
+            messages.append(_("Ignorées (sans installation) : %s") % ", ".join(ignorees_sans_installation.mapped('display_name')))
+        if erreurs:
+            messages.append(_("Échecs : %s") % ", ".join(
+                "%s (%s)" % (rec.display_name, msg) for rec, msg in erreurs
+            ))
+
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'title': _("Génération des avis de paiement"),
+                'message': "\n".join(messages),
+                'type': 'success' if not erreurs else 'warning',
+                'sticky': bool(erreurs or ignorees_non_postees or ignorees_sans_installation),
+            },
+        }
 
     # -----------------------------
     # Reset en brouillon : une facture réinitialisée n'est plus éligible à

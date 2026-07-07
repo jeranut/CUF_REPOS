@@ -6,6 +6,15 @@ from odoo.exceptions import UserError, AccessError, ValidationError
 
 DEFAULT_APPOINTMENT_DURATION = timedelta(minutes=30)
 
+# Heures ouvrées par défaut utilisées par _find_next_available_slot : aucune
+# configuration équivalente (société, calendrier de travail...) n'existe
+# ailleurs dans le module, valeur à valider avec le métier si besoin.
+WORK_DAY_START_HOUR = 8
+WORK_DAY_END_HOUR = 18
+
+# Fenêtre par défaut de recherche d'un créneau libre.
+OVERLAP_SEARCH_WINDOW_DAYS = 7
+
 
 class AppointmentAppointment(models.Model):
     _name = "appointment.appointment"
@@ -32,10 +41,11 @@ class AppointmentAppointment(models.Model):
     partner_id = fields.Many2one(
         "res.partner", string="Visiteur / Client", tracking=True
     )
-    invited_partner_ids = fields.Many2many(
-        "res.partner",
+    represented_employee_ids = fields.Many2many(
+        "hr.employee",
         string="Représenté par",
         tracking=True,
+        help="Employé(s) qui représentera(ont) l'institution lors de ce rendez-vous.",
     )
     manager_notes = fields.Text(string="Observations / consignes spécifiques")
     is_manager = fields.Boolean(compute="_compute_is_manager")
@@ -205,22 +215,146 @@ class AppointmentAppointment(models.Model):
 
     @api.constrains("manager_id", "date_start", "date_end", "state")
     def _check_manager_overlap(self):
+        """Filet de sécurité serveur : bloque toute écriture directe
+        (création, import, modification manuelle de date_start/date_end en
+        dehors des actions dédiées) qui chevaucherait un autre rendez-vous du
+        même manager. Les actions elles-mêmes (action_confirm,
+        action_confirm_proposal) appellent aussi _check_overlap en amont pour
+        produire un message plus explicite avec suggestion de créneau ; cette
+        contrainte reste la garantie qu'aucun chemin d'écriture ne peut la
+        contourner."""
         for rec in self:
-            if not rec.manager_id or rec.state not in ("pending", "rescheduled", "confirmed"):
+            if not rec.manager_id or rec.state == "refused":
                 continue
-            domain = [
-                ("id", "!=", rec.id),
-                ("manager_id", "=", rec.manager_id.id),
-                ("state", "in", ("pending", "rescheduled", "confirmed")),
-                ("date_start", "<", rec.date_end),
-                ("date_end", ">", rec.date_start),
-            ]
-            if self.search_count(domain):
+            conflicts = rec._check_overlap(
+                rec.manager_id.id, rec.date_start, rec.date_end, exclude_id=rec.id
+            )
+            if conflicts:
                 raise ValidationError(
-                    _(
-                        "Ce manager a déjà un autre rendez-vous sur ce créneau horaire."
+                    rec._format_overlap_error(
+                        conflicts, rec.manager_id.id, rec.date_start, rec.date_end,
+                        exclude_id=rec.id,
                     )
                 )
+
+    # ---------------------------------------------------------
+    # Chevauchement de créneaux : détection + suggestion (centralisées ici,
+    # réutilisées par la contrainte ci-dessus, action_confirm et le wizard de
+    # proposition, pour n'avoir qu'un seul endroit à faire évoluer si la
+    # règle change).
+    # ---------------------------------------------------------
+    def _check_overlap(self, manager_id, date_start, date_end, exclude_id=None):
+        """Rendez-vous du manager `manager_id` qui chevauchent strictement
+        l'intervalle [date_start, date_end[, à la minute près sur des
+        datetime complets. Deux créneaux qui se touchent bord à bord (l'un
+        finit à 10:00, l'autre commence à 10:00) ne sont PAS en conflit
+        (comparaisons strictes '<' / '>'). Ignore uniquement les rendez-vous
+        à l'état 'refused' ; exclut `exclude_id` (le rendez-vous en cours de
+        modification, le cas échéant). Renvoie le recordset des conflits
+        (potentiellement plusieurs), pas un simple booléen."""
+        if not manager_id or not date_start or not date_end:
+            return self.browse()
+        if isinstance(manager_id, models.BaseModel):
+            manager_id = manager_id.id
+        domain = [
+            ("manager_id", "=", manager_id),
+            ("state", "!=", "refused"),
+            ("date_start", "<", date_end),
+            ("date_end", ">", date_start),
+        ]
+        if exclude_id:
+            domain.append(("id", "!=", exclude_id))
+        return self.search(domain)
+
+    def _find_next_available_slot(
+        self, manager_id, requested_start, duration,
+        exclude_id=None, search_window_days=OVERLAP_SEARCH_WINDOW_DAYS,
+    ):
+        """Premier créneau de durée `duration` libre pour `manager_id`, à
+        partir de `requested_start`, dans une fenêtre de
+        `search_window_days` jours. Respecte les heures ouvrées
+        WORK_DAY_START_HOUR/WORK_DAY_END_HOUR et ne propose jamais un horaire
+        déjà passé. Avance directement à la fin du rendez-vous en conflit (ou
+        au prochain jour ouvré) plutôt qu'un balayage minute par minute : au
+        pire un saut par rendez-vous existant dans la fenêtre, jamais O(n
+        minutes). Renvoie (start, end) ou None si rien de libre dans la
+        fenêtre."""
+        if isinstance(manager_id, models.BaseModel):
+            manager_id = manager_id.id
+        now = fields.Datetime.now()
+        window_end = requested_start + timedelta(days=search_window_days)
+
+        def _snap_to_working_hours(dt):
+            work_start = dt.replace(hour=WORK_DAY_START_HOUR, minute=0, second=0, microsecond=0)
+            work_end = dt.replace(hour=WORK_DAY_END_HOUR, minute=0, second=0, microsecond=0)
+            if dt < work_start:
+                return work_start
+            if dt + duration > work_end:
+                return (dt + timedelta(days=1)).replace(
+                    hour=WORK_DAY_START_HOUR, minute=0, second=0, microsecond=0
+                )
+            return dt
+
+        candidate = _snap_to_working_hours(max(requested_start, now))
+
+        domain = [
+            ("manager_id", "=", manager_id),
+            ("state", "!=", "refused"),
+            ("date_end", ">", candidate),
+            ("date_start", "<", window_end),
+        ]
+        if exclude_id:
+            domain.append(("id", "!=", exclude_id))
+        existing = self.search(domain, order="date_start")
+
+        while candidate + duration <= window_end:
+            candidate = _snap_to_working_hours(candidate)
+            slot_end = candidate + duration
+            conflict = next(
+                (appt for appt in existing if appt.date_start < slot_end and appt.date_end > candidate),
+                None,
+            )
+            if not conflict:
+                return candidate, slot_end
+            candidate = conflict.date_end
+
+        return None
+
+    def _format_overlap_error(
+        self, conflicts, manager_id, requested_start, requested_end, exclude_id=None,
+    ):
+        """Message d'erreur unique (rendez-vous en conflit + suggestion de
+        créneau libre), réutilisé partout où _check_overlap détecte un
+        conflit."""
+        conflict = conflicts[0]
+        message = _(
+            "Impossible d'enregistrer ce créneau : il chevauche le rendez-vous "
+            "\"%(name)s\" du %(date)s de %(start)s à %(end)s pour %(manager)s."
+        ) % {
+            "name": conflict.name,
+            "date": conflict.date_start.strftime("%d/%m/%Y"),
+            "start": conflict.date_start.strftime("%H:%M"),
+            "end": conflict.date_end.strftime("%H:%M"),
+            "manager": conflict.manager_id.name,
+        }
+        duration = requested_end - requested_start
+        slot = self._find_next_available_slot(
+            manager_id, requested_start, duration, exclude_id=exclude_id,
+        )
+        if slot:
+            free_start, free_end = slot
+            message += " " + _(
+                "Créneau libre le plus proche : le %(date)s de %(start)s à %(end)s."
+            ) % {
+                "date": free_start.strftime("%d/%m/%Y"),
+                "start": free_start.strftime("%H:%M"),
+                "end": free_end.strftime("%H:%M"),
+            }
+        else:
+            message += " " + _(
+                "Aucun créneau libre trouvé dans les %(days)d prochains jours."
+            ) % {"days": OVERLAP_SEARCH_WINDOW_DAYS}
+        return message
 
     def _check_is_manager(self):
         self.ensure_one()
@@ -245,10 +379,10 @@ class AppointmentAppointment(models.Model):
                 )
             )
 
-    _MANAGER_ONLY_FIELDS = ("invited_partner_ids", "manager_notes")
+    _MANAGER_ONLY_FIELDS = ("represented_employee_ids", "manager_notes")
 
     def _check_manager_only_fields(self, vals):
-        """`invited_partner_ids` et `manager_notes` ne concernent que les
+        """`represented_employee_ids` et `manager_notes` ne concernent que les
         invitations et ne doivent être renseignés que par un manager. Contrôle
         serveur en plus du `readonly` côté vue, pour ne pas dépendre
         uniquement de l'interface (même logique que les autres garde-fous du
@@ -331,6 +465,16 @@ class AppointmentAppointment(models.Model):
                         "Seul un rendez-vous en attente peut être confirmé directement. "
                         "Si une nouvelle heure a été proposée, c'est à la secrétaire "
                         "de l'accepter ou de la refuser."
+                    )
+                )
+            conflicts = rec._check_overlap(
+                rec.manager_id.id, rec.date_start, rec.date_end, exclude_id=rec.id
+            )
+            if conflicts:
+                raise UserError(
+                    rec._format_overlap_error(
+                        conflicts, rec.manager_id.id, rec.date_start, rec.date_end,
+                        exclude_id=rec.id,
                     )
                 )
             rec.state = "confirmed"

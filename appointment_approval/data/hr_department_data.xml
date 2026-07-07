@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- ===================== 1. Direction des Affaires Financières ===================== -->
+    <record id="dept_daf" model="hr.department">
+        <field name="name">Direction des Affaires Financières</field>
+    </record>
+    <record id="dept_daf_saf" model="hr.department">
+        <field name="name">Service des Affaires Financières</field>
+        <field name="parent_id" ref="dept_daf"/>
+    </record>
+    <record id="dept_daf_saf_budget" model="hr.department">
+        <field name="name">Bureau du Budget</field>
+        <field name="parent_id" ref="dept_daf_saf"/>
+    </record>
+    <record id="dept_daf_saf_comptabilite" model="hr.department">
+        <field name="name">Bureau de la Comptabilité</field>
+        <field name="parent_id" ref="dept_daf_saf"/>
+    </record>
+    <record id="dept_daf_impots" model="hr.department">
+        <field name="name">Service des Impôts</field>
+        <field name="parent_id" ref="dept_daf"/>
+    </record>
+    <record id="dept_daf_impots_recensement" model="hr.department">
+        <field name="name">Bureau de recensement</field>
+        <field name="parent_id" ref="dept_daf_impots"/>
+    </record>
+    <record id="dept_daf_impots_traitement" model="hr.department">
+        <field name="name">Bureau de traitement</field>
+        <field name="parent_id" ref="dept_daf_impots"/>
+    </record>
+    <record id="dept_daf_impots_consultation" model="hr.department">
+        <field name="name">Bureau de consultation</field>
+        <field name="parent_id" ref="dept_daf_impots"/>
+    </record>
+    <record id="dept_daf_regies" model="hr.department">
+        <field name="name">Régies Principales</field>
+        <field name="parent_id" ref="dept_daf"/>
+    </record>
+    <record id="dept_daf_regies_recettes" model="hr.department">
+        <field name="name">Régies des recettes</field>
+        <field name="parent_id" ref="dept_daf_regies"/>
+    </record>
+    <record id="dept_daf_regies_avances" model="hr.department">
+        <field name="name">Régies d'Avances</field>
+        <field name="parent_id" ref="dept_daf_regies"/>
+    </record>
+
+    <!-- ===================== 2. Direction des Services Techniques ===================== -->
+    <record id="dept_dst" model="hr.department">
+        <field name="name">Direction des Services Techniques</field>
+    </record>
+    <record id="dept_dst_voirie" model="hr.department">
+        <field name="name">Service de Voirie et de l'Assainissement</field>
+        <field name="parent_id" ref="dept_dst"/>
+    </record>
+    <record id="dept_dst_voirie_bureau" model="hr.department">
+        <field name="name">Bureau de Voirie</field>
+        <field name="parent_id" ref="dept_dst_voirie"/>
+    </record>
+    <record id="dept_dst_voirie_eau" model="hr.department">
+        <field name="name">Bureau de l'Eau et de l'Assainissement</field>
+        <field name="parent_id" ref="dept_dst_voirie"/>
+    </record>
+    <record id="dept_dst_voirie_parcs" model="hr.department">
+        <field name="name">Bureau de la gestion des parcs automobiles</field>
+        <field name="parent_id" ref="dept_dst_voirie"/>
+    </record>
+    <record id="dept_dst_environnement" model="hr.department">
+        <field name="name">Service de l'Environnement</field>
+        <field name="parent_id" ref="dept_dst"/>
+    </record>
+    <record id="dept_dst_environnement_bureau" model="hr.department">
+        <field name="name">Bureau de l'Environnement</field>
+        <field name="parent_id" ref="dept_dst_environnement"/>
+    </record>
+    <record id="dept_dst_patrimoine" model="hr.department">
+        <field name="name">Service du Patrimoine et de la Logistique</field>
+        <field name="parent_id" ref="dept_dst"/>
+    </record>
+    <record id="dept_dst_patrimoine_logistique" model="hr.department">
+        <field name="name">Bureau de la Logistique</field>
+        <field name="parent_id" ref="dept_dst_patrimoine"/>
+    </record>
+    <record id="dept_dst_patrimoine_eclairages" model="hr.department">
+        <field name="name">Bureau des éclairages publics</field>
+        <field name="parent_id" ref="dept_dst_patrimoine"/>
+    </record>
+    <record id="dept_dst_patrimoine_patrimoines" model="hr.department">
+        <field name="name">Bureau des patrimoines</field>
+        <field name="parent_id" ref="dept_dst_patrimoine"/>
+    </record>
+    <record id="dept_dst_patrimoine_brigade_entretien" model="hr.department">
+        <field name="name">Brigade d'Entretien</field>
+        <field name="parent_id" ref="dept_dst_patrimoine"/>
+    </record>
+
+    <!-- ===================== 3. Direction des Infrastructures et Équipements Marchands ===================== -->
+    <record id="dept_diem" model="hr.department">
+        <field name="name">Direction des Infrastructures et Équipements Marchands</field>
+    </record>
+    <record id="dept_diem_marches" model="hr.department">
+        <field name="name">Service des Marchés</field>
+        <field name="parent_id" ref="dept_diem"/>
+    </record>
+    <record id="dept_diem_marches_organisations" model="hr.department">
+        <field name="name">Bureau des organisations et de l'emplacement</field>
+        <field name="parent_id" ref="dept_diem_marches"/>
+    </record>
+    <record id="dept_diem_marches_recouvrement" model="hr.department">
+        <field name="name">Bureau de Recouvrement des droits</field>
+        <field name="parent_id" ref="dept_diem_marches"/>
+    </record>
+    <record id="dept_diem_equipements" model="hr.department">
+        <field name="name">Service des Équipements et du Tourisme</field>
+        <field name="parent_id" ref="dept_diem"/>
+    </record>
+    <record id="dept_diem_equipements_bureau" model="hr.department">
+        <field name="name">Bureau des Équipements</field>
+        <field name="parent_id" ref="dept_diem_equipements"/>
+    </record>
+    <record id="dept_diem_equipements_abattoirs" model="hr.department">
+        <field name="name">Bureau des Abattoirs</field>
+        <field name="parent_id" ref="dept_diem_equipements"/>
+    </record>
+    <record id="dept_diem_transports" model="hr.department">
+        <field name="name">Service des Transports Urbains</field>
+        <field name="parent_id" ref="dept_diem"/>
+    </record>
+    <record id="dept_diem_transports_bureau" model="hr.department">
+        <field name="name">Bureau du transport</field>
+        <field name="parent_id" ref="dept_diem_transports"/>
+    </record>
+    <record id="dept_diem_transports_gares" model="hr.department">
+        <field name="name">Bureau des Gares Routières</field>
+        <field name="parent_id" ref="dept_diem_transports"/>
+    </record>
+
+    <!-- ===================== 4. Direction du Développement Urbain ===================== -->
+    <record id="dept_ddu" model="hr.department">
+        <field name="name">Direction du Développement Urbain</field>
+    </record>
+    <record id="dept_ddu_bdlu" model="hr.department">
+        <field name="name">Bureau de Développement Local Urbain (BDLU)</field>
+        <field name="parent_id" ref="dept_ddu"/>
+    </record>
+    <record id="dept_ddu_urbanisme" model="hr.department">
+        <field name="name">Service d'Urbanisme et d'Habitat</field>
+        <field name="parent_id" ref="dept_ddu"/>
+    </record>
+    <record id="dept_ddu_urbanisme_bureau" model="hr.department">
+        <field name="name">Bureau d'Urbanisme</field>
+        <field name="parent_id" ref="dept_ddu_urbanisme"/>
+    </record>
+    <record id="dept_ddu_urbanisme_si" model="hr.department">
+        <field name="name">Bureau du système d'Information</field>
+        <field name="parent_id" ref="dept_ddu_urbanisme"/>
+    </record>
+    <record id="dept_ddu_projets" model="hr.department">
+        <field name="name">Service des Projets</field>
+        <field name="parent_id" ref="dept_ddu"/>
+    </record>
+    <record id="dept_ddu_projets_etudes" model="hr.department">
+        <field name="name">Bureau d'Études des Projets</field>
+        <field name="parent_id" ref="dept_ddu_projets"/>
+    </record>
+    <record id="dept_ddu_projets_suivi" model="hr.department">
+        <field name="name">Bureau de Suivi-Évaluation des Projets</field>
+        <field name="parent_id" ref="dept_ddu_projets"/>
+    </record>
+
+    <!-- ===================== 5. Direction des Affaires Générales, Sociales, Sportives et Culturelles ===================== -->
+    <record id="dept_dags" model="hr.department">
+        <field name="name">Direction des Affaires Générales, Sociales, Sportives et Culturelles</field>
+    </record>
+    <record id="dept_dags_etatcivil" model="hr.department">
+        <field name="name">Service de l'État-Civil</field>
+        <field name="parent_id" ref="dept_dags"/>
+    </record>
+    <record id="dept_dags_etatcivil_adoption" model="hr.department">
+        <field name="name">Bureau de reconnaissance d'adoption/de rejet d'enfants naturels</field>
+        <field name="parent_id" ref="dept_dags_etatcivil"/>
+    </record>
+    <record id="dept_dags_etatcivil_naissances" model="hr.department">
+        <field name="name">Bureau de déclaration des naissances</field>
+        <field name="parent_id" ref="dept_dags_etatcivil"/>
+    </record>
+    <record id="dept_dags_bmh" model="hr.department">
+        <field name="name">Bureau Municipal d'Hygiène (BMH)</field>
+        <field name="parent_id" ref="dept_dags"/>
+    </record>
+    <record id="dept_dags_bmh_brigade" model="hr.department">
+        <field name="name">Brigade d'Assainissement et d'Hygiène</field>
+        <field name="parent_id" ref="dept_dags_bmh"/>
+    </record>
+    <record id="dept_dags_social" model="hr.department">
+        <field name="name">Service des Affaires Sociales</field>
+        <field name="parent_id" ref="dept_dags"/>
+    </record>
+    <record id="dept_dags_social_actions" model="hr.department">
+        <field name="name">Bureau des Actions Sociales</field>
+        <field name="parent_id" ref="dept_dags_social"/>
+    </record>
+    <record id="dept_dags_social_urgences" model="hr.department">
+        <field name="name">Bureau d'Assistances et d'Urgences</field>
+        <field name="parent_id" ref="dept_dags_social"/>
+    </record>
+    <record id="dept_dags_culture" model="hr.department">
+        <field name="name">Service des Affaires Culturelles, Sportives et Documentation</field>
+        <field name="parent_id" ref="dept_dags"/>
+    </record>
+    <record id="dept_dags_culture_bureau" model="hr.department">
+        <field name="name">Bureau des Affaires Culturelles</field>
+        <field name="parent_id" ref="dept_dags_culture"/>
+    </record>
+    <record id="dept_dags_culture_sports" model="hr.department">
+        <field name="name">Bureau des Sports et Loisirs</field>
+        <field name="parent_id" ref="dept_dags_culture"/>
+    </record>
+    <record id="dept_dags_culture_archives" model="hr.department">
+        <field name="name">Bureau des archives et Documentation</field>
+        <field name="parent_id" ref="dept_dags_culture"/>
+    </record>
+
+    <!-- ===================== Rattachés directement au Maire ===================== -->
+    <record id="dept_maire_conseil" model="hr.department">
+        <field name="name">Conseil Municipal</field>
+    </record>
+    <record id="dept_maire_cabinet" model="hr.department">
+        <field name="name">Cabinet</field>
+    </record>
+    <record id="dept_maire_prmp" model="hr.department">
+        <field name="name">PRMP</field>
+    </record>
+    <record id="dept_maire_communication" model="hr.department">
+        <field name="name">Responsable de la Communication</field>
+    </record>
+    <record id="dept_maire_police" model="hr.department">
+        <field name="name">Police Municipale</field>
+    </record>
+    <record id="dept_maire_pompiers" model="hr.department">
+        <field name="name">Sapeurs Pompiers</field>
+    </record>
+    <record id="dept_maire_gouvernance" model="hr.department">
+        <field name="name">Cellule de la Bonne Gouvernance et de la Lutte contre la Corruption</field>
+    </record>
+    <record id="dept_maire_partenariats" model="hr.department">
+        <field name="name">Cellule en charge des Coopérations et des Partenariats privés</field>
+    </record>
+
+    <!-- ===================== Rattachés directement au Secrétaire Général ===================== -->
+    <record id="dept_sg_rh" model="hr.department">
+        <field name="name">Service de Gestion des Ressources Humaines</field>
+    </record>
+    <record id="dept_sg_juridique" model="hr.department">
+        <field name="name">Cellule d'appui juridique et contentieux</field>
+    </record>
+    <record id="dept_sg_innovation" model="hr.department">
+        <field name="name">Service d'Innovation Technologique</field>
+    </record>
+    <record id="dept_sg_planification" model="hr.department">
+        <field name="name">Cellule de Planification et Suivi-Évaluation</field>
+    </record>
+
+</odoo>

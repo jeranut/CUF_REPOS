@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_partner_form_inherit_cuf" model="ir.ui.view">
+        <field name="name">res.partner.form.inherit.cuf</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+
+            <!-- ========================= -->
+            <!-- TYPE D'UTILISATEUR -->
+            <!-- ========================= -->
+            <!-- Deux champs distincts, jamais affichés en même temps :
+                 individual_user_type pour un Particulier, institution_user_type
+                 pour une Institution (voir company_type, renommé "Institution"
+                 côté modèle sans toucher à la valeur stockée 'company'). -->
+            <xpath expr="//sheet/group/group/span[@name='address_name']" position="before">
+                <field name="individual_user_type" string="Type d'utilisateur" widget="radio"
+                       options="{'horizontal': true}"
+                       invisible="company_type != 'person'"/>
+                <field name="institution_user_type" string="Type d'utilisateur" widget="radio"
+                       options="{'horizontal': true}"
+                       invisible="company_type != 'company'"/>
+            </xpath>
+
+            <!-- ========================= -->
+            <!-- IDENTITÉ (remplace le champ TVA générique) -->
+            <!-- ========================= -->
+            <xpath expr="//field[@name='vat']" position="replace">
+
+                <!-- PARTICULIER -->
+                <field name="cin_number" string="Titulaire de la CIN N°"
+                       placeholder="101 123 456 789" invisible="company_type != 'person'"/>
+                <field name="cin_issue_date" string="Délivrée le"
+                       invisible="company_type != 'person'"/>
+                <field name="cin_issue_place" string="À"
+                       placeholder="Antananarivo VI" invisible="company_type != 'person'"/>
+
+                <!-- INSTITUTION -->
+                <field name="nif" string="NIF" placeholder="6001234567"
+                       invisible="company_type != 'company'"/>
+                <field name="legal_form" string="Forme juridique"
+                       placeholder="EI (Entreprise Individuelle)" invisible="company_type != 'company'"/>
+                <field name="currency_id" invisible="1"/>
+                <label for="share_capital" string="Au capital de" invisible="company_type != 'company'"/>
+                <div class="o_row" invisible="company_type != 'company'">
+                    <field name="share_capital" nolabel="1" placeholder="200 000 000"/>
+                </div>
+                <field name="stat_number" string="STAT" placeholder="12345 11 2025 0 00001"
+                       invisible="company_type != 'company'"/>
+                <field name="rcs_number" string="RCS" placeholder="2025B00001"
+                       invisible="company_type != 'company'"/>
+
+            </xpath>
+
+            <!-- ========================= -->
+            <!-- REPRÉSENTANT (Institution uniquement) -->
+            <!-- ========================= -->
+            <xpath expr="//field[@name='category_id']" position="after">
+                <field name="representative_partner_id" string="Représentant"
+                       placeholder="Choisir un représentant"
+                       domain="[('is_company', '=', False)]"
+                       invisible="company_type != 'company'"/>
+                <field name="representative_capacity" string="En qualité de"
+                       invisible="company_type != 'company'"/>
+            </xpath>
+
+            <!-- ========================= -->
+            <!-- ONGLETS NON PERTINENTS -->
+            <!-- ========================= -->
+            <!-- "Facturation" (accounting/accounting_disabled) est un onglet de
+                 réglages comptables PROPRES AU CONTACT (conditions de paiement,
+                 position fiscale) : le masquer ne désactive pas la facturation
+                 elle-même (avis de paiement, account.move...), qui continue de
+                 fonctionner normalement. -->
+            <xpath expr="//page[@name='contact_addresses']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='sales_purchases']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='accounting']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='accounting_disabled']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

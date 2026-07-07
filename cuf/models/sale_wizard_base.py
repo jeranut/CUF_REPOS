@@ -61,8 +61,8 @@ class SaleBaseWizard(models.TransientModel):
 
     fokontany = fields.Char(string="Fokontany (ancien, texte libre)")
     fokontany_id = fields.Many2one('cuf.fokontany', string="Fokontany")
-    quartier = fields.Char(string="Quartier")
-    secteur = fields.Char(string="Secteur")
+    quartier = fields.Char(string="Quartier", required=True)
+    secteur = fields.Char(string="Secteur", required=True)
     proximite = fields.Char(string="Proximité")
 
     latitude = fields.Float(string="Latitude", digits=(10, 6))
@@ -204,13 +204,13 @@ class SaleBaseWizard(models.TransientModel):
             res.update({
                 'partner_name': base.prop,
                 'product_id': base.product_id.id if base.product_id else False,
-                'date_installation': base.date_installation,
+                'date_installation': base.date_installation or fields.Date.today(),
                 'longueur': base.longueur,
                 'largeur': base.largeur,
                 'surface': base.surface,
                 'fokontany': base.fokontany,
                 'fokontany_id': base.fokontany_id.id if base.fokontany_id else False,
-                'quartier': base.quartier,
+                'quartier': base.quartier or base.fokontany,
                 'secteur': base.secteur,
                 'proximite': base.proximite,
                 'latitude': base.latitude,
@@ -240,6 +240,20 @@ class SaleBaseWizard(models.TransientModel):
 
         if not self.partner_name:
             raise ValidationError(_("Le propriétaire est obligatoire."))
+
+        fokontany_name = self.fokontany or self.fokontany_id.name
+        missing_fields = []
+        if not fokontany_name:
+            missing_fields.append(_("Fokontany"))
+        if not self.quartier:
+            missing_fields.append(_("Quartier"))
+        if not self.secteur:
+            missing_fields.append(_("Secteur"))
+        if missing_fields:
+            raise ValidationError(
+                _("Veuillez renseigner les champs obligatoires suivants : %s.")
+                % ", ".join(missing_fields)
+            )
 
         Partner = self.env['res.partner']
         SaleOrder = self.env['sale.order']
@@ -274,7 +288,7 @@ class SaleBaseWizard(models.TransientModel):
             'sale_order_line_id': order_line.id,
             'installation_base_id': base_id,
             'product_id': self.product_id.id,
-            'fokontany': self.fokontany,
+            'fokontany': fokontany_name,
             'fokontany_id': self.fokontany_id.id if self.fokontany_id else False,
             'quartier': self.quartier,
             'secteur': self.secteur,

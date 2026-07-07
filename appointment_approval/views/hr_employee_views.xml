@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_employee_form_cuf" model="ir.ui.view">
+        <field name="name">hr.employee.form.cuf</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='personal_information']" position="inside">
+                <group string="Commune Urbaine de Fianarantsoa">
+                    <field name="matricule"/>
+                    <field name="categorie_agent"/>
+                    <field name="corps_id"/>
+                    <field name="grade_id"/>
+                    <field name="cat_grade"/>
+                    <field name="date_effet"/>
+                    <field name="date_embauche"/>
+                </group>
+            </xpath>
+
+            <!-- Champs non pertinents pour la CUF, masqués (pas supprimés du
+                 modèle) sur l'onglet "Informations privées". -->
+            <!-- Pays de l'adresse personnelle (à ne pas confondre avec
+                 country_id = Nationalité, dans le bloc Citoyenneté, non
+                 concerné par cette demande). -->
+            <xpath expr="//field[@name='private_country_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <!-- "Statut" = placeholder du champ Province/État de l'adresse
+                 personnelle (private_state_id), pas le champ "État civil"
+                 (marital, dans le groupe Situation Familiale) qui, lui, est
+                 conservé. -->
+            <xpath expr="//field[@name='private_state_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='lang']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//label[@for='km_home_work']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//div[@name='div_km_home_work']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='private_car_plate']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- Section "Permis de travail" masquée dans son ensemble. -->
+            <xpath expr="//separator[@name='has_work_permit']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='visa_no']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='permit_no']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='visa_expire']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='work_permit_expiration_date']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='has_work_permit']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- Placeholders des champs de rue (niveau vue uniquement). -->
+            <xpath expr="//field[@name='private_street']" position="attributes">
+                <attribute name="placeholder">Adresse</attribute>
+            </xpath>
+            <xpath expr="//field[@name='private_street2']" position="attributes">
+                <attribute name="placeholder">Adresse 2</attribute>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

@@ -1,5 +1,6 @@
 /** @odoo-module **/
 
+import { useRef } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 import { CalendarCommonPopover } from "@web/views/calendar/calendar_common/calendar_common_popover";
 import { MultiRecordSelector } from "@web/core/record_selectors/multi_record_selector";
@@ -11,6 +12,7 @@ export class AppointmentCalendarCommonPopover extends CalendarCommonPopover {
         this.orm = useService("orm");
         this.actionService = useService("action");
         this.notification = useService("notification");
+        this.representedEmployeesWrapperRef = useRef("representedEmployeesWrapper");
     }
 
     get isAppointmentManager() {
@@ -54,7 +56,7 @@ export class AppointmentCalendarCommonPopover extends CalendarCommonPopover {
         return this.isAppointmentSecretary && this.props.record.rawRecord.state === "rescheduled";
     }
 
-    get canEditInvitedPartners() {
+    get canEditRepresentedEmployees() {
         // Le champ "Représenté par" n'a de sens que pour une invitation, et
         // ne doit être modifiable que par le manager (même règle que
         // manager_notes, appliquée côté serveur dans
@@ -66,16 +68,26 @@ export class AppointmentCalendarCommonPopover extends CalendarCommonPopover {
         );
     }
 
-    get invitedPartnersSummary() {
-        const count = (this.props.record.rawRecord.invited_partner_ids || []).length;
+    get representedEmployeesSummary() {
+        const count = (this.props.record.rawRecord.represented_employee_ids || []).length;
         return count ? `${count} personne(s)` : "Non représenté";
     }
 
-    async onInvitedPartnersUpdate(resIds) {
+    async onRepresentedEmployeesUpdate(resIds) {
         await this.orm.write("appointment.appointment", [this.props.record.id], {
-            invited_partner_ids: [[6, 0, resIds]],
+            represented_employee_ids: [[6, 0, resIds]],
         });
         await this.props.model.load();
+    }
+
+    onRepresentedEmployeesPointerDown() {
+        // Contourne le `preventDefault()` global sur `pointerdown` de
+        // CalendarCommonPopover.setup() (voir commentaire dans le xml) qui
+        // empêche le focus natif du navigateur sur l'input de recherche.
+        const input = this.representedEmployeesWrapperRef.el?.querySelector("input");
+        if (input && document.activeElement !== input) {
+            input.focus();
+        }
     }
 
     async onClickAccept() {

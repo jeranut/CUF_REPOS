@@ -299,10 +299,10 @@ class TestAppointment(TransactionCase):
         self.assertEqual(appt.state, 'refused')
 
     def test_manager_only_fields_blocked_for_secretary(self):
-        partner2 = self.env['res.partner'].create({'name': 'Invité Test'})
+        employee2 = self.env['hr.employee'].create({'name': 'Employé Test'})
         appt = self._create_appointment(event_type='invitation')
         with self.assertRaises(AccessError):
-            appt.with_user(self.secretary).write({'invited_partner_ids': [(6, 0, [partner2.id])]})
+            appt.with_user(self.secretary).write({'represented_employee_ids': [(6, 0, [employee2.id])]})
         with self.assertRaises(AccessError):
             self._create_appointment(
                 event_type='invitation',
@@ -311,14 +311,201 @@ class TestAppointment(TransactionCase):
             )
 
     def test_manager_can_set_invitation_fields(self):
-        partner2 = self.env['res.partner'].create({'name': 'Invité Test'})
+        employee2 = self.env['hr.employee'].create({'name': 'Employé Test'})
         appt = self._create_appointment(event_type='invitation')
         appt.with_user(self.manager).write({
-            'invited_partner_ids': [(6, 0, [partner2.id])],
+            'represented_employee_ids': [(6, 0, [employee2.id])],
             'manager_notes': 'Prévoir la salle de réunion',
         })
-        self.assertEqual(appt.invited_partner_ids, partner2)
+        self.assertEqual(appt.represented_employee_ids, employee2)
         self.assertEqual(appt.manager_notes, 'Prévoir la salle de réunion')
+
+    # ------------------------------------------------------------------
+    # Chevauchement de créneaux (précision minute) : _check_overlap /
+    # _find_next_available_slot, et leur application au wizard de
+    # proposition, à la confirmation directe et à la création.
+    # ------------------------------------------------------------------
+    def _create_two_manager_slots(self):
+        """Deux rendez-vous confirmés du même manager : 10:00-11:00 et
+        14:00-15:00, le jour de self.start (scénario de la Tâche B5)."""
+        slot1_start = self.start.replace(hour=10, minute=0, second=0, microsecond=0)
+        slot2_start = self.start.replace(hour=14, minute=0, second=0, microsecond=0)
+        appt1 = self._create_appointment(
+            name='RDV 10h-11h', date_start=slot1_start, date_end=slot1_start + timedelta(hours=1),
+        )
+        appt1.action_submit()
+        appt1.with_user(self.manager).action_confirm()
+        appt2 = self._create_appointment(
+            name='RDV 14h-15h', date_start=slot2_start, date_end=slot2_start + timedelta(hours=1),
+        )
+        appt2.action_submit()
+        appt2.with_user(self.manager).action_confirm()
+        return appt1, appt2
+
+    def test_check_overlap_partial_overlap_detected(self):
+        appt1, appt2 = self._create_two_manager_slots()
+        Appointment = self.env['appointment.appointment']
+        conflicts = Appointment._check_overlap(
+            self.manager.id,
+            appt1.date_start + timedelta(minutes=30),
+            appt1.date_end + timedelta(minutes=30),
+        )
+        self.assertEqual(conflicts, appt1)
+
+    def test_check_overlap_edge_to_edge_not_a_conflict(self):
+        appt1, appt2 = self._create_two_manager_slots()
+        Appointment = self.env['appointment.appointment']
+        # Un créneau qui commence exactement quand appt1 finit (11:00) n'est
+        # pas en conflit avec lui (comparaison stricte).
+        conflicts = Appointment._check_overlap(
+            self.manager.id, appt1.date_end, appt1.date_end + timedelta(hours=1),
+        )
+        self.assertFalse(conflicts)
+
+    def test_check_overlap_free_slot_not_a_conflict(self):
+        appt1, appt2 = self._create_two_manager_slots()
+        Appointment = self.env['appointment.appointment']
+        conflicts = Appointment._check_overlap(
+            self.manager.id,
+            appt1.date_start.replace(hour=16),
+            appt1.date_start.replace(hour=17),
+        )
+        self.assertFalse(conflicts)
+
+    def test_check_overlap_ignores_refused_appointments(self):
+        appt1, _appt2 = self._create_two_manager_slots()
+        appt1.with_user(self.manager).action_open_refuse_wizard()
+        wizard = self.env['appointment.refuse.wizard'].with_user(self.manager).create({
+            'appointment_id': appt1.id,
+            'refusal_reason': 'Annulé',
+        })
+        wizard.action_confirm_refusal()
+        conflicts = self.env['appointment.appointment']._check_overlap(
+            self.manager.id, appt1.date_start, appt1.date_end,
+        )
+        self.assertFalse(conflicts)
+
+    def test_find_next_available_slot_skips_busy_slot(self):
+        appt1, appt2 = self._create_two_manager_slots()
+        slot = self.env['appointment.appointment']._find_next_available_slot(
+            self.manager.id, appt2.date_start + timedelta(minutes=30), timedelta(hours=1),
+        )
+        self.assertIsNotNone(slot)
+        free_start, free_end = slot
+        # 14:30 + 1h chevauche appt2 (14h-15h) : le prochain libre est juste
+        # après sa fin, pas un balayage minute par minute vers 14:31, 14:32...
+        self.assertEqual(free_start, appt2.date_end)
+        self.assertEqual(free_end, appt2.date_end + timedelta(hours=1))
+
+    def test_propose_wizard_blocked_by_partial_overlap_with_suggestion(self):
+        appt1, appt2 = self._create_two_manager_slots()
+        third = self._create_appointment(
+            name='RDV à reporter', date_start=self.start.replace(hour=8),
+            date_end=self.start.replace(hour=9),
+        )
+        third.action_submit()
+        wizard = self.env['appointment.propose.wizard'].with_user(self.manager).create({
+            'appointment_id': third.id,
+            'proposed_date_start': appt1.date_start + timedelta(minutes=30),
+            'proposed_date_end': appt1.date_end + timedelta(minutes=30),
+        })
+        with self.assertRaises(UserError) as cm:
+            wizard.action_confirm_proposal()
+        message = str(cm.exception)
+        self.assertIn('RDV 10h-11h', message)
+        self.assertIn('Créneau libre le plus proche', message)
+        self.assertEqual(third.state, 'pending')  # pas de proposition enregistrée
+
+    def test_propose_wizard_allows_edge_touching_slot(self):
+        appt1, appt2 = self._create_two_manager_slots()
+        third = self._create_appointment(
+            name='RDV à reporter', date_start=self.start.replace(hour=8),
+            date_end=self.start.replace(hour=9),
+        )
+        third.action_submit()
+        wizard = self.env['appointment.propose.wizard'].with_user(self.manager).create({
+            'appointment_id': third.id,
+            'proposed_date_start': appt1.date_end,
+            'proposed_date_end': appt1.date_end + timedelta(hours=1),
+        })
+        wizard.action_confirm_proposal()
+        self.assertEqual(third.state, 'rescheduled')
+
+    def test_propose_wizard_allows_free_slot(self):
+        appt1, appt2 = self._create_two_manager_slots()
+        third = self._create_appointment(
+            name='RDV à reporter', date_start=self.start.replace(hour=8),
+            date_end=self.start.replace(hour=9),
+        )
+        third.action_submit()
+        wizard = self.env['appointment.propose.wizard'].with_user(self.manager).create({
+            'appointment_id': third.id,
+            'proposed_date_start': self.start.replace(hour=16),
+            'proposed_date_end': self.start.replace(hour=17),
+        })
+        wizard.action_confirm_proposal()
+        self.assertEqual(third.state, 'rescheduled')
+
+    def test_action_confirm_blocked_by_overlap_with_suggestion(self):
+        appt1, appt2 = self._create_two_manager_slots()
+        third = self._create_appointment(
+            name='RDV en conflit', date_start=self.start.replace(hour=8),
+            date_end=self.start.replace(hour=9),
+        )
+        third.action_submit()
+        # La contrainte ORM (_check_manager_overlap) empêcherait de créer ou
+        # d'écrire directement un rendez-vous déjà en conflit : on simule ici
+        # un conflit apparu après coup, pour isoler et tester le contrôle
+        # explicite fait par action_confirm lui-même (même technique que
+        # test_editing_unrelated_field_on_past_appointment_allowed pour la
+        # contrainte anti-passé).
+        self.env.cr.execute(
+            "UPDATE appointment_appointment SET date_start = %s, date_end = %s WHERE id = %s",
+            (appt1.date_start + timedelta(minutes=30), appt1.date_end + timedelta(minutes=30), third.id),
+        )
+        third.invalidate_recordset()
+        with self.assertRaises(UserError) as cm:
+            third.with_user(self.manager).action_confirm()
+        self.assertIn('RDV 10h-11h', str(cm.exception))
+        self.assertEqual(third.state, 'pending')
+
+    def test_action_confirm_allows_edge_touching_slot(self):
+        appt1, appt2 = self._create_two_manager_slots()
+        third = self._create_appointment(
+            name='RDV bord à bord', date_start=appt1.date_end, date_end=appt1.date_end + timedelta(hours=1),
+        )
+        third.action_submit()
+        third.with_user(self.manager).action_confirm()
+        self.assertEqual(third.state, 'confirmed')
+
+    @mute_logger('odoo.sql_db')
+    def test_create_appointment_blocked_by_overlap_message(self):
+        appt1, appt2 = self._create_two_manager_slots()
+        with self.assertRaises(ValidationError) as cm:
+            self._create_appointment(
+                name='RDV création en conflit',
+                date_start=appt1.date_start + timedelta(minutes=30),
+                date_end=appt1.date_end + timedelta(minutes=30),
+            )
+        message = str(cm.exception)
+        self.assertIn('RDV 10h-11h', message)
+        self.assertIn('Créneau libre le plus proche', message)
+
+    def test_create_appointment_allows_edge_touching_slot(self):
+        appt1, appt2 = self._create_two_manager_slots()
+        third = self._create_appointment(
+            name='RDV création bord à bord',
+            date_start=appt1.date_end, date_end=appt1.date_end + timedelta(hours=1),
+        )
+        self.assertEqual(third.state, 'draft')
+
+    def test_create_appointment_allows_free_slot(self):
+        appt1, appt2 = self._create_two_manager_slots()
+        third = self._create_appointment(
+            name='RDV création créneau libre',
+            date_start=self.start.replace(hour=16), date_end=self.start.replace(hour=17),
+        )
+        self.assertEqual(third.state, 'draft')
 
     def test_calendar_legend_has_no_duplicate_refused_entry(self):
         legend = self.env['appointment.appointment'].get_calendar_legend()

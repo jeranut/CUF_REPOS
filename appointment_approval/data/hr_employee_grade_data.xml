@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <record id="grade_1e_c_1e_e" model="hr.employee.grade">
+        <field name="name">1e C 1e E</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="grade_1e_c_2e_e" model="hr.employee.grade">
+        <field name="name">1e C 2e E</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="grade_1e_c_3e_e" model="hr.employee.grade">
+        <field name="name">1e C 3e E</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="grade_2e_c_1e_e" model="hr.employee.grade">
+        <field name="name">2e C 1e E</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="grade_2e_c_2e_e" model="hr.employee.grade">
+        <field name="name">2e C 2e E</field>
+        <field name="sequence">50</field>
+    </record>
+    <record id="grade_2e_c_3e_e" model="hr.employee.grade">
+        <field name="name">2e C 3e E</field>
+        <field name="sequence">60</field>
+    </record>
+    <record id="grade_1_cp_1e_e" model="hr.employee.grade">
+        <field name="name">1 CP 1e E</field>
+        <field name="sequence">70</field>
+    </record>
+    <record id="grade_ce_1e_e" model="hr.employee.grade">
+        <field name="name">CE 1e E</field>
+        <field name="sequence">80</field>
+    </record>
+    <record id="grade_cp_2e_e" model="hr.employee.grade">
+        <field name="name">CP 2e E</field>
+        <field name="sequence">90</field>
+    </record>
+    <record id="grade_cp_3e_e" model="hr.employee.grade">
+        <field name="name">CP 3e E</field>
+        <field name="sequence">100</field>
+    </record>
+    <record id="grade_ech_i_1e_e" model="hr.employee.grade">
+        <field name="name">Ech.I 1e E</field>
+        <field name="sequence">110</field>
+    </record>
+    <record id="grade_ech_i_2e_e" model="hr.employee.grade">
+        <field name="name">Ech.I 2e E</field>
+        <field name="sequence">120</field>
+    </record>
+    <record id="grade_ech_i_3e_e" model="hr.employee.grade">
+        <field name="name">Ech.I 3e E</field>
+        <field name="sequence">130</field>
+    </record>
+    <record id="grade_ech_ii_1e_e" model="hr.employee.grade">
+        <field name="name">Ech.II 1e E</field>
+        <field name="sequence">140</field>
+    </record>
+    <record id="grade_ech_ii_3e_e" model="hr.employee.grade">
+        <field name="name">Ech.II 3e E</field>
+        <field name="sequence">150</field>
+    </record>
+    <record id="grade_ech_iii_2e_e" model="hr.employee.grade">
+        <field name="name">Ech.III 2e E</field>
+        <field name="sequence">160</field>
+    </record>
+    <record id="grade_ech_iii_3e_e" model="hr.employee.grade">
+        <field name="name">Ech.III 3e E</field>
+        <field name="sequence">170</field>
+    </record>
+    <record id="grade_ech_iv_1e_e" model="hr.employee.grade">
+        <field name="name">Ech.IV 1e E</field>
+        <field name="sequence">180</field>
+    </record>
+    <record id="grade_ech_iv_3e_e" model="hr.employee.grade">
+        <field name="name">Ech.IV 3e E</field>
+        <field name="sequence">190</field>
+    </record>
+    <record id="grade_echelle_iv" model="hr.employee.grade">
+        <field name="name">Echelle IV</field>
+        <field name="sequence">200</field>
+    </record>
+    <record id="grade_indeter" model="hr.employee.grade">
+        <field name="name">Indeter</field>
+        <field name="sequence">210</field>
+    </record>
+    <record id="grade_stagiaire" model="hr.employee.grade">
+        <field name="name">Stagiaire</field>
+        <field name="sequence">220</field>
+    </record>
+    <record id="grade_efa" model="hr.employee.grade">
+        <field name="name">EFA</field>
+        <field name="sequence">230</field>
+    </record>
+
+</odoo>

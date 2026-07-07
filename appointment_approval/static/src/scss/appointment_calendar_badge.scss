@@ -1,0 +1,42 @@
+// Badge "Reporté" affiché sur les cartes d'événement à l'état "rescheduled"
+// (voir appointment_calendar_common_renderer.xml). Scopé à
+// .o_appointment_calendar_container (ajoutée uniquement sur la vue
+// calendrier de ce module, voir appointment_calendar_controller.xml) pour ne
+// pas affecter .fc-content des autres calendriers FullCalendar de l'instance
+// (app Calendrier native, réunions CRM, etc.) : on ne touche à aucun fichier
+// des modules calendar/web, seulement à la mise en page de nos propres
+// cartes via un sélecteur descendant.
+.o_appointment_calendar_container {
+    // .fc-content occupe déjà toute la zone cliquable de l'événement
+    // (cf. web.CalendarCommonRenderer.event) : c'est l'ancre naturelle pour
+    // positionner le badge en absolu sans dépendre de la structure interne
+    // de FullCalendar.
+    .fc-content {
+        position: relative;
+    }
+
+    .o_appointment_rescheduled_badge {
+        position: absolute;
+        top: 3px;
+        right: 3px;
+        z-index: 2;
+        padding: 0.15em 0.5em;
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1.4;
+        letter-spacing: 0.02em;
+        color: $o-white;
+        border-radius: 4px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+        pointer-events: none;
+
+        // Vue Mois : cartes basses/étroites, on réduit le badge pour ne pas
+        // couvrir l'heure/le titre déjà tronqués sur une seule ligne.
+        &.o_appointment_rescheduled_badge_sm {
+            top: 1px;
+            right: 1px;
+            padding: 0.05em 0.35em;
+            font-size: 8px;
+        }
+    }
+}

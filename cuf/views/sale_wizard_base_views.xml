@@ -7,18 +7,6 @@
             <form string="Détails d'installation - Panneau">
                 <header>
     <field name="state" widget="statusbar" statusbar_visible="draft,done,cancel"/>
-
-   <button name="action_validate"
-        type="object"
-        string="Valider"
-        class="oe_highlight"
-        invisible="state != 'draft'"/>
-
-    <button name="action_cancel"
-            type="object"
-            string="Annuler"
-            invisible="state not in ['draft', 'done']"/>
-
                 </header>
 
                 <sheet>
@@ -71,10 +59,10 @@
                             <group>
                                 <field name="fokontany_id" string="Fokontany"/>
                                 <field name="fokontany" string="Fokontany (ancien)" readonly="1"/>
-                                <field name="quartier" string="Quartier"/>
+                                <field name="quartier" string="Quartier" required="1"/>
                             </group>
                             <group>
-                                <field name="secteur" string="Secteur"/>
+                                <field name="secteur" string="Secteur" required="1"/>
                                 <field name="proximite" string="Proximité"/>
                             </group>
                             <group>
@@ -143,6 +131,20 @@
                         <field name="observation" nolabel="1" placeholder="Observations complémentaires..." style="width: 100%; min-height: 80px;"/>
                     </div>
                 </sheet>
+
+                <footer>
+                    <button name="action_validate"
+                            type="object"
+                            string="Valider"
+                            class="btn-primary"
+                            invisible="state != 'draft'"/>
+
+                    <button name="action_cancel"
+                            type="object"
+                            string="Annuler"
+                            class="btn-secondary"
+                            invisible="state not in ['draft', 'done']"/>
+                </footer>
             </form>
         </field>
     </record>
